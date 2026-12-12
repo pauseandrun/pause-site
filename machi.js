@@ -162,6 +162,21 @@
       rect(11, 7, 3, 1, OK); rect(10, 8, 1, 3, OK); rect(14, 8, 1, 3, OK);
       rect(9, 10, 7, 5, OK); rect(12, 12, 1, 2, '#f4ead8');
     },
+    bot: ({ rect, set }) => {
+      const c = '#e0956f', d = '#b5523a';
+      rect(7, 0, 2, 1, c); rect(7, 1, 2, 2, d);
+      rect(3, 3, 10, 7, c); rect(4, 5, 2, 2, INK); rect(10, 5, 2, 2, INK); rect(6, 8, 4, 1, d);
+      rect(5, 10, 6, 1, d); rect(3, 11, 10, 4, c); rect(1, 11, 2, 3, d); rect(13, 11, 2, 3, d); set(7, 12, '#f4ead8'); set(8, 12, '#f4ead8');
+    },
+    person: ({ rect, set }) => {
+      rect(5, 1, 6, 2, '#6b3f2e'); rect(4, 2, 8, 2, '#6b3f2e');
+      rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
+      rect(3, 9, 10, 6, '#8fb3c2'); rect(2, 10, 1, 5, '#8fb3c2'); rect(13, 10, 1, 5, '#8fb3c2');
+    },
+    file: ({ rect }) => {
+      rect(3, 1, 8, 14, '#e9dcc4'); rect(11, 4, 2, 11, '#e9dcc4'); rect(11, 1, 1, 3, '#cdbd9f'); rect(12, 3, 1, 1, '#cdbd9f');
+      [4, 6, 8, 10, 12].forEach((y, i) => rect(5, y, i % 2 ? 4 : 6, 1, '#a8987e'));
+    },
     db: ({ rect }) => {
       rect(3, 1, 10, 1, INK); rect(2, 2, 12, 13, INK); rect(3, 15, 10, 1, INK);
       [[3, A], [6, A], [9, B], [12, B]].forEach(([y, c]) => rect(3, y, 10, 2, c));

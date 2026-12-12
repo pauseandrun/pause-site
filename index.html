@@ -14,7 +14,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"></noscript>
 <link rel="stylesheet" href="machi.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -52,16 +53,19 @@
 
   <section id="why" class="block reveal">
     <div class="head">
+      <p class="label">01 · Why now</p>
       <h2>Agents now write code.<br>But they can also run attacks.</h2>
       <p>The same speed that lets a small team ship in days lets an attacker probe in minutes. Review built for human pace can't keep up with either.</p>
     </div>
     <div class="stats">
       <div class="stat">
+        <div class="pix crowd" aria-hidden="true"><i style="--i:0"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:1"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:2"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:3"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:4"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:5"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:6"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:7"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:8"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:9"><canvas data-sprite="person" width="16" height="16"></canvas></i></div>
         <span class="num">80–90%</span>
         <p>of a cyber-espionage campaign was carried out by an AI agent, with people stepping in only now and then.</p>
         <a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Anthropic, 2025</a>
       </div>
       <div class="stat">
+        <div class="pix files" aria-hidden="true"><i class="" style="--i:0"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:1"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:2"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:3"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:4"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:5"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:6"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:7"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:8"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:9"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:10"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:11"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:12"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:13"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:14"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:15"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:16"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:17"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:18"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:19"><canvas data-sprite="file" width="16" height="16"></canvas></i></div>
         <span class="num">45%</span>
         <p>of AI-generated code samples introduced a security flaw, across 80 coding tasks and more than 100 models.</p>
         <a href="https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/" rel="noopener">Veracode, 2025</a>
@@ -71,12 +75,13 @@
 
   <section id="problem" class="block reveal">
     <div class="head">
+      <p class="label">02 · The problem</p>
       <h2>One missing check, and a valid request returns someone else's data.</h2>
-      <p>Most products keep every customer's data in one database, separated by a tenant ID. The check is easy to miss, and nothing looks broken when it is.</p>
+      <p>Most products keep every customer's data in one database, separated by a company or account ID. The check is easy to miss, and nothing looks broken when it is.</p>
     </div>
     <div class="flows">
       <figure class="flow bad">
-        <figcaption><span class="tag">Leaks</span>Without a tenant check</figcaption>
+        <figcaption><span class="tag">Leaks</span>Without a company check</figcaption>
         <div class="track">
           <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
           <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back hot">200 &middot; Company B&rsquo;s invoice</code></div>
@@ -91,7 +96,7 @@
           <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
           <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back cool">404 &middot; Not found</code></div>
           <div class="node"><canvas data-sprite="api-check" width="16" height="16" aria-hidden="true"></canvas><span>Your API</span></div>
-          <div class="wire w2"><code class="msg out">where id = 42 and tenant = A</code><span class="line"><i></i></span><code class="msg back">no match</code></div>
+          <div class="wire w2"><code class="msg out">where id = 42 and company = A</code><span class="line"><i></i></span><code class="msg back">no match</code></div>
           <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Shared database</span></div>
         </div>
       </figure>
@@ -100,6 +105,7 @@
 
   <section id="how" class="block reveal">
     <div class="head">
+      <p class="label">03 · How it works</p>
       <h2>From finding to a fix you can trust.</h2>
       <p>p.ause runs on every change your agents open. It never merges anything on its own.</p>
     </div>
@@ -124,14 +130,20 @@
     </figure>
   </section>
 
-  <section class="block principles reveal">
+  <section id="principles" class="block reveal">
+    <div class="head">
+      <p class="label">04 · How we work</p>
+      <h2>What you can count on.</h2>
+    </div>
+    <div class="principles">
     <div><h3>Built for agent speed</h3><p>Checks run on every change, so security never becomes the bottleneck.</p></div>
     <div><h3>We show our work</h3><p>We never call code "secure". Each fix lists what was checked and how.</p></div>
     <div><h3>People decide</h3><p>Only the repositories you choose, and nothing merges without your team.</p></div>
+    </div>
   </section>
 
   <section id="contact" class="block cta reveal">
-    <h2>Building a multi-tenant product with AI agents?</h2>
+    <h2>Building a SaaS product with AI agents?</h2>
     <p>We work closely with a small group of teams. Tell us about your stack.</p>
     <a class="btn" href="mailto:hello@pauseand.run?subject=p.ause">hello@pauseand.run</a>
   </section>
