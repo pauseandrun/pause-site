@@ -121,7 +121,11 @@
     let phase = phaseFor(new Date().getHours());
     let base = toCanvas(160, 64, streetGrid(phase));
     const petals = [[30, 22, 9, 0], [40, 18, 11, 2], [24, 30, 10, 4.5], [46, 26, 12, 1.2], [34, 14, 13, 6], [52, 20, 10, 3.3], [28, 26, 14, 7.5], [60, 24, 12, 5]];
+    let last = -1;
     const view = loop(street, (t) => {
+      const frame = Math.floor(t / 66);
+      if (frame === last) return;
+      last = frame;
       ctx.drawImage(base, 0, 0);
       if (reduce) return;
       ctx.fillStyle = PHASES[phase].stars ? '#c99aab' : '#f6c3cf';
@@ -135,6 +139,7 @@
     const cycle = () => {
       phase = ORDER[(ORDER.indexOf(phase) + 1) % ORDER.length];
       base = toCanvas(160, 64, streetGrid(phase));
+      last = -1;
       view.redraw();
     };
     street.addEventListener('click', cycle);
@@ -182,6 +187,21 @@
       [[3, A], [6, A], [9, B], [12, B]].forEach(([y, c]) => rect(3, y, 10, 2, c));
     }
   };
+  /* Stat pictograms: data-count figures, some marked bad or swapped for another sprite. */
+  document.querySelectorAll('.pix[data-count]').forEach((box) => {
+    const bad = new Set((box.dataset.bad || '').split(',').filter(Boolean).map(Number));
+    const odd = new Set((box.dataset.odd || '').split(',').filter(Boolean).map(Number));
+    for (let i = 0; i < Number(box.dataset.count); i++) {
+      const cell = document.createElement('i');
+      cell.style.setProperty('--i', i);
+      if (bad.has(i)) cell.className = 'bad';
+      const c = document.createElement('canvas');
+      c.width = c.height = 16;
+      c.dataset.sprite = odd.has(i) ? box.dataset.oddSprite : box.dataset.sprite;
+      cell.append(c);
+      box.append(cell);
+    }
+  });
   document.querySelectorAll('canvas[data-sprite]').forEach((c) => {
     const g = makeGrid(16, 16);
     NODES[c.dataset.sprite](painter(g));
@@ -208,10 +228,17 @@
     paint(cv.getContext('2d'), g);
   });
 
-  /* ---------- header, menu, active section, reveal ---------- */
+  /* ---------- reveal on scroll ---------- */
+  const reveal = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => reveal.observe(el));
+
+  /* ---------- header, menu, active section ---------- */
   const top = document.getElementById('top');
   const btn = document.querySelector('.menu-btn');
   const nav = document.getElementById('nav');
+  if (!top || !btn || !nav) return;
   addEventListener('scroll', () => top.classList.toggle('stuck', scrollY > 8), { passive: true });
 
   const setMenu = (open) => { btn.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); };
@@ -228,8 +255,4 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
 
-  const reveal = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('.reveal').forEach((el) => reveal.observe(el));
 })();
