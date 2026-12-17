@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>p.ause · Ship fast. Sleep well.</title>
 <meta name="description" content="p.ause finds security holes in AI-written code, fixes them, and shows evidence the fix works. A human approves every change.">
 <meta name="theme-color" content="#f4ead8">
@@ -10,12 +12,15 @@
 <meta property="og:title" content="p.ause · Ship fast. Sleep well.">
 <meta property="og:description" content="p.ause finds security holes in AI-written code, fixes them, and shows evidence the fix works. A human approves every change.">
 <meta property="og:url" content="https://pauseand.run/">
+<meta property="og:site_name" content="p.ause">
+<meta property="og:image" content="https://pauseand.run/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="p.ause: Ship fast. Sleep well. A pixel street with a blossoming tree.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://pauseand.run/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"></noscript>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="machi.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -48,7 +53,7 @@
   </section>
 
   <figure class="scene">
-    <canvas id="street" width="160" height="64" tabindex="0" role="img" aria-label="Pixel street with a blossoming tree, two people resting on a bench, someone walking a dog and someone working at a cafe table. Press Enter to change the time of day."></canvas>
+    <canvas id="street" width="160" height="64" tabindex="0" role="button" aria-label="Pixel street with a blossoming tree, two people resting on a bench, someone walking a dog and someone working at a cafe table. Press Enter to change the time of day."></canvas>
   </figure>
 
   <section id="why" class="block reveal">
@@ -59,13 +64,13 @@
     </div>
     <div class="stats">
       <div class="stat">
-        <div class="pix crowd" aria-hidden="true"><i style="--i:0"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:1"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:2"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:3"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:4"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:5"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:6"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:7"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:8"><canvas data-sprite="bot" width="16" height="16"></canvas></i><i style="--i:9"><canvas data-sprite="person" width="16" height="16"></canvas></i></div>
+        <div class="pix crowd" data-sprite="bot" data-count="10" data-odd="9" data-odd-sprite="person" aria-hidden="true"></div>
         <span class="num">80–90%</span>
         <p>of a cyber-espionage campaign was carried out by an AI agent, with people stepping in only now and then.</p>
         <a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Anthropic, 2025</a>
       </div>
       <div class="stat">
-        <div class="pix files" aria-hidden="true"><i class="" style="--i:0"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:1"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:2"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:3"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:4"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:5"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:6"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:7"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:8"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:9"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:10"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:11"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:12"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:13"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:14"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:15"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:16"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:17"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="bad" style="--i:18"><canvas data-sprite="file" width="16" height="16"></canvas></i><i class="" style="--i:19"><canvas data-sprite="file" width="16" height="16"></canvas></i></div>
+        <div class="pix files" data-sprite="file" data-count="20" data-bad="1,3,4,7,9,10,13,16,18" aria-hidden="true"></div>
         <span class="num">45%</span>
         <p>of AI-generated code samples introduced a security flaw, across 80 coding tasks and more than 100 models.</p>
         <a href="https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/" rel="noopener">Veracode, 2025</a>
@@ -117,7 +122,7 @@
     </ol>
     <figure class="pr" aria-label="Example pull request opened by p.ause">
       <div class="pr-main">
-        <figcaption><span class="tag">Draft pull request</span><span class="pr-meta">Opened by p.ause &middot; 1 file changed</span></figcaption>
+        <div class="pr-head"><span class="tag">Draft pull request</span><span class="pr-meta">Opened by p.ause &middot; 1 file changed</span></div>
         <p class="pr-title">Check the company before returning an invoice</p>
         <pre class="pr-diff"><code><span class="del">- invoice = Invoice.get(id=invoice_id)</span><span class="add">+ invoice = Invoice.get(id=invoice_id, company=user.company)</span></code></pre>
       </div>
@@ -151,6 +156,7 @@
 
 <footer class="wrap foot">
   <span class="logo small">p<span>.</span>ause</span>
+  <a href="mailto:security@pauseand.run">Report a security issue</a>
   <span>© 2026 p.ause</span>
 </footer>
 <script src="machi.js" defer></script>
