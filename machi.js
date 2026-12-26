@@ -148,13 +148,30 @@
 
   /* ---------- the request flow ---------- */
   const A = '#4f6d7a', B = '#c8743f', OK = '#5f8a4e', INK = '#3b2f2f';
+  const human = (hair, shirt) => ({ rect, set }) => {
+    rect(5, 1, 6, 2, hair); rect(4, 2, 8, 2, hair);
+    rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
+    rect(6, 8, 4, 1, '#e2b592');
+    rect(3, 9, 10, 6, shirt); rect(2, 10, 1, 5, shirt); rect(13, 10, 1, 5, shirt);
+    rect(7, 9, 2, 2, '#f4ead8');
+  };
   const NODES = {
-    user: ({ rect, set }) => {
-      rect(5, 1, 6, 2, '#2f2622'); rect(4, 2, 8, 2, '#2f2622');
-      rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
-      rect(6, 8, 4, 1, '#e2b592');
-      rect(3, 9, 10, 6, A); rect(2, 10, 1, 5, A); rect(13, 10, 1, 5, A);
-      rect(7, 9, 2, 2, '#f4ead8');
+    user: human('#2f2622', A),
+    'user-b': human('#6b3f2e', B),
+    visitor: human('#8a7768', '#a8987e'),
+    'admin-b': (p) => {
+      human('#2f2622', B)(p);
+      p.rect(9, 11, 3, 3, '#f4ead8'); p.set(10, 12, INK);
+    },
+    lock: ({ rect }) => {
+      const c = '#c3b39b';
+      rect(5, 2, 6, 1, c); rect(4, 3, 2, 5, c); rect(10, 3, 2, 5, c);
+      rect(2, 7, 12, 8, c); rect(7, 10, 2, 3, INK);
+    },
+    'lock-open': ({ rect }) => {
+      const c = '#e0956f';
+      rect(5, 1, 6, 1, c); rect(4, 2, 2, 6, c); rect(10, 2, 2, 2, c);
+      rect(2, 7, 12, 8, c); rect(7, 10, 2, 3, INK);
     },
     api: ({ rect, set }) => {
       rect(2, 1, 12, 14, INK);
@@ -208,6 +225,43 @@
     paint(c.getContext('2d'), g);
   });
 
+  /* ---------- the problem: one diagram, six ways it goes wrong ---------- */
+  /* who, sprite, request, [leak answer, query, row], [fixed answer, query, row]; same order as .cases in the HTML */
+  const CASES = [
+    ['Customer at company A', 'user', 'GET /invoices/42', ['200 \u00b7 Company B\u2019s invoice', 'where id = 42', 'B\u2019s row'], ['404 \u00b7 Not found', 'where id = 42 and company = A', 'no match']],
+    ['Employee', 'user', 'GET /payslips/7', ['200 \u00b7 A colleague\u2019s payslip', 'where id = 7', 'the colleague\u2019s row'], ['404 \u00b7 Not found', 'where id = 7 and employee = me', 'no match']],
+    ['Member who may only read', 'user', 'DELETE /projects/9', ['200 \u00b7 Project deleted', 'delete where id = 9', '1 row gone'], ['403 \u00b7 Not allowed', 'role in project 9?', 'reader']],
+    ['Ordinary member', 'user', 'PATCH /me role=admin', ['200 \u00b7 You are an admin', 'set role = admin', 'saved'], ['403 \u00b7 Not allowed', 'role of this user?', 'member']],
+    ['Visitor, signed out', 'visitor', 'GET /customers.csv', ['200 \u00b7 Every customer', 'select all customers', '1,204 rows'], ['401 \u00b7 Sign in first', 'who is asking?', 'nobody']],
+    ['Former employee', 'user', 'GET /reports/q4', ['200 \u00b7 Internal report', 'where id = q4', 'the report'], ['403 \u00b7 Not allowed', 'still on the team?', 'no']]
+  ];
+  const cases = document.querySelectorAll('.cases li');
+  const sides = document.querySelectorAll('.flow');
+  if (cases.length === CASES.length && sides.length === 2) {
+    const pick = (n) => {
+      const [who, sprite, request, ...answers] = CASES[n];
+      cases.forEach((li, i) => li.firstChild.setAttribute('aria-pressed', String(i === n)));
+      sides.forEach((side, k) => {
+        const [answer, query, row] = answers[k];
+        const node = side.querySelector('.node');
+        const g = makeGrid(16, 16);
+        NODES[sprite](painter(g));
+        paint(node.querySelector('canvas').getContext('2d'), g);
+        node.querySelector('span').textContent = who;
+        const text = [request, answer, query, row];
+        side.querySelectorAll('.msg').forEach((m, i) => { m.textContent = text[i]; });
+      });
+    };
+    cases.forEach((li, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = li.textContent;
+      b.addEventListener('click', () => pick(i));
+      li.replaceChildren(b);
+    });
+    pick(0);
+  }
+
   /* Animate the request only while the diagram is on screen. */
   const flows = document.querySelector('.flows');
   if (flows && !reduce) {
@@ -216,8 +270,9 @@
 
   /* ---------- step icons ---------- */
   const ICONS = {
-    find: ['................', '.....kkkk.......', '....k....k......', '...k..ww..k.....', '...k.w....k.....', '...k......k.....', '...k......k.....', '....k....k......', '.....kkkkkk.....', '..........kk....', '...........kk...', '............kk..', '.............kk.', '..............k.', '................', '................'],
-    show: ['................', '..kkkkkkkkkkkk..', '..k..........k..', '..k.aa....bb.k..', '..k.aa....bb.k..', '..k..........k..', '..k...rrrr...k..', '..k..r....r..k..', '..k..........k..', '..kkkkkkkkkkkk..', '......kkkk......', '....kkkkkkkk....', '................', '................', '................', '................'],
+    connect: ['................', '..kkkk..........', '.k....k.........', '.k....k.........', '..kkkk..........', '....k.....gggg..', '....k....g....g.', '....k....g....g.', '....k.....gggg..', '....k.......g...', '....kggggggg....', '....k...........', '..kkkk..........', '.k....k.........', '.k....k.........', '..kkkk..........'],
+    rules: ['................', '..kkkkkkkkkkkk..', '..k..........k..', '..k.g..kkkkk.k..', '..kgg........k..', '..k..........k..', '..k.g..kkkk..k..', '..kgg........k..', '..k..........k..', '..k.r..kkkkk.k..', '..krr........k..', '..k..........k..', '..k....kkk...k..', '..k..........k..', '..kkkkkkkkkkkk..', '................'],
+    people: ['................', '..hhh......hhh..', '..fff......fff..', '..fff......fff..', '.aaaaa....rrrrr.', '.aaaaa....rrrrr.', '.aaaaa....rrrrr.', '................', '......kkkk......', '.....k....k.....', '.....k....k.....', '....kkkkkkkk....', '....kkkggkkk....', '....kkkggkkk....', '....kkkkkkkk....', '................'],
     fix: ['................', '...kkkkkkkk.....', '...k......kk....', '...k.gggg..kk...', '...k.........k..', '...k.gggggg..k..', '...k.........k..', '...k.gggg....k..', '...k.........k..', '...k....ggg..k..', '...k...g.....k..', '...k..g......k..', '...kkkkkkkkkkk..', '................', '................', '................'],
     approve: ['................', '......hhhh......', '.....hffffh.....', '.....ffffff.....', '......ffff......', '.....bbbbbb.....', '....bbbbbbbb....', '....bbbbbbbb....', '....bb.bb.bb....', '..kkkkkkkkkkkk..', '..k..........k..', '..k.ccccccc..k..', '..k..........k..', '..kkkkkkkkkkkk..', '................', '................']
   };
@@ -227,6 +282,43 @@
     painter(g).sprite(0, 0, ICONS[cv.dataset.icon] || [], PAL);
     paint(cv.getContext('2d'), g);
   });
+
+  /* ---------- the attempts table: cells appear one by one ---------- */
+  document.querySelectorAll('.tries tbody td').forEach((cell, i) => cell.style.setProperty('--i', i));
+  const tries = document.querySelector('.tries');
+  if (tries) {
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { tries.classList.add('play'); seen.disconnect(); } }, { threshold: .35 });
+    seen.observe(tries);
+  }
+
+  /* ---------- the example report: four groups as tabs (all visible without JavaScript) ---------- */
+  const piles = document.querySelector('.piles');
+  if (piles) {
+    const tabs = [...piles.querySelectorAll('a')];
+    const panels = tabs.map((t) => document.querySelector(t.hash));
+    const show = (n, focus) => {
+      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; panels[i].hidden = i !== n; });
+      if (focus) tabs[n].focus();
+    };
+    piles.setAttribute('role', 'tablist');
+    piles.setAttribute('aria-label', 'Groups in the report');
+    tabs.forEach((t, i) => {
+      t.id = 'tab-' + panels[i].id;
+      t.setAttribute('role', 'tab');
+      t.setAttribute('aria-controls', panels[i].id);
+      panels[i].setAttribute('role', 'tabpanel');
+      panels[i].removeAttribute('aria-label');
+      panels[i].setAttribute('aria-labelledby', t.id);
+      t.addEventListener('click', (e) => { e.preventDefault(); show(i); });
+      t.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1, ' ': i }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        show((to + tabs.length) % tabs.length, true);
+      });
+    });
+    show(0);
+  }
 
   /* ---------- reveal on scroll ---------- */
   const reveal = new IntersectionObserver((entries) => {
@@ -253,6 +345,6 @@
       links.forEach((a) => a.setAttribute('aria-current', String(a.hash === '#' + e.target.id)));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
+  document.querySelectorAll('main > section[id]').forEach((s) => spy.observe(s));
 
 })();
