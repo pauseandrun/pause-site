@@ -572,7 +572,8 @@
       [13, 'Delete a customer as a colleague', 'Refused'],
       [17, 'Make yourself an admin', 'It worked. That is a leak.'],
       [28, 'Send a payment notice as the bank', 'Not checked. It needs the bank\u2019s signature.'],
-      [31, 'Open a report after leaving the company', 'Refused']
+      [31, 'Open a report after leaving the company', 'Refused'],
+      [37, 'Download all reports as a visitor', 'Refused']
     ];
     const COLOR = { hot: '#b5523a', warm: '#dba33a', cool: '#9db582', none: '#ede1cb', '': '#dccbac' };
     const LINES = [[[4, 6], [6, 4], [8, 6], [10, 3]], [[4, 2], [4, 2, 7], [7, 6], [9, 6]], [[4, 6], [5, 6], [8, 2], [8, 2, 7]], [[4, 4], [7, 6], [8, 6], [9, 6]]];
@@ -599,12 +600,12 @@
     });
     const kinds = ['hot', 'warm', 'cool', 'none'];
     const totals = kinds.map((kind) => scan.querySelector('.counts .' + kind + ' b'));
-    const show = (done) => {
+    const show = (done, changed) => {
       const sum = { hot: 0, warm: 0, cool: 0, none: 0 };
       pages.forEach((page, i) => {
         const state = i < done ? FOUND[i] || 'cool' : '';
         if (state) sum[state] += 1;
-        if (page.state !== state) { page.state = state; tile(page.canvas, i, state); }
+        if (page.state !== state) { page.state = state; tile(page.canvas, i, state); if (changed) changed(page.canvas); }
       });
       totals.forEach((b, i) => { b.textContent = sum[kinds[i]]; });
     };
@@ -618,24 +619,38 @@
       scan.querySelector('.screen').prepend(attempt);
       scan.classList.add('live');
       const stage = scan.parentNode, track = stage.parentNode, head = scan.previousElementSibling;
-      let last = -1;
+      const appear = (el, time) => el.animate([{ filter: 'blur(5px)', opacity: 0.25 }, { filter: 'blur(0)', opacity: 1 }], { duration: time, easing: 'ease-out' });
+      let done = 0, goal = 0, end = false, told = null, moving = false, before = 0;
+      const update = () => {
+        show(done, (canvas) => appear(canvas, 450));
+        pages.forEach(({ canvas }, i) => canvas.classList.toggle('now', i === Math.max(0, done - 1) && !(end && done === pages.length))); // where p.ause is now
+        scan.classList.toggle('fixed', end && done === pages.length);
+        const [page, text, result] = TRIES.filter(([first]) => first < Math.max(1, done)).pop(), kind = done ? FOUND[page] || 'cool' : '';
+        if (told === text + kind) return;
+        what.textContent = text;
+        tile(view, page, kind); // the page, up close
+        answer.textContent = done ? result : '';
+        answer.className = kind;
+        if (told !== null) [view, what, answer].forEach((el) => appear(el, 350));
+        told = text + kind;
+      };
+      /* one page after the other, also when the visitor scrolls fast */
+      const step = (now) => {
+        moving = done !== goal;
+        if (moving && now - before > 34) { before = now; done += Math.sign(goal - done); update(); }
+        if (moving) requestAnimationFrame(step);
+      };
+      show(0);
+      update();
       scenes.push(() => {
         /* the heading stays with the figure if both fit, otherwise the figure is held alone */
         const both = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) + scan.offsetHeight < innerHeight - 80;
         (both ? stage : track).classList.remove('pinned');
         const k = both ? pin(track, stage) : pin(stage, scan);
         const at = k === null ? (innerHeight * 0.55 - scan.getBoundingClientRect().top) / (innerHeight * 0.75) : k;
-        const done = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length)));
-        scan.classList.toggle('fixed', at > 0.84);
-        if (done === last) return;
-        last = done;
-        show(done);
-        const [page, text, result] = TRIES.filter(([first]) => first < Math.max(1, done)).pop();
-        what.textContent = text;
-        tile(view, page, done ? FOUND[page] || 'cool' : ''); // the same page, up close
-        pages.forEach(({ canvas }, i) => canvas.classList.toggle('now', i === page && done < pages.length));
-        answer.textContent = done ? result : '';
-        answer.className = done ? FOUND[page] || 'cool' : '';
+        goal = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length)));
+        if (end !== at > 0.84) { end = at > 0.84; update(); }
+        if (!moving && done !== goal) { moving = true; requestAnimationFrame(step); }
       });
     }
   }

@@ -152,7 +152,8 @@ html:not(.js) :is(.tries canvas, .switches canvas, .room) { display: none; }
 .map div { display: grid; grid-template-columns: 96px repeat(8, minmax(0, 1fr)); gap: 6px; align-items: center; }
 .map span { font-size: 16px; font-weight: 500; }
 .map canvas { width: 100%; height: auto; aspect-ratio: 1; }
-.map .now { outline: 3px solid var(--ink); outline-offset: 1px; }
+.map canvas { outline: 3px solid transparent; outline-offset: 1px; transition: outline-color .25s; }
+.map .now { outline-color: var(--ink); transition-duration: .08s; }
 .screen { grid-column: 2; grid-row: 2 / span 2; display: grid; align-items: center; padding: clamp(20px, 3vw, 36px); background: var(--ink); color: var(--bg); }
 .screen h3 { font-size: clamp(21px, 2.3vw, 28px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 .screen p { margin-top: 18px; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.4; }
