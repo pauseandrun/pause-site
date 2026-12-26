@@ -160,8 +160,8 @@ html:not(.js) :is(.tries, .switches, .trip) canvas { display: none; }
 .screen h3 { font-size: clamp(21px, 2.3vw, 28px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 .screen p { margin-top: 18px; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.4; }
 .attempt canvas { width: 126px; height: 126px; margin-bottom: 26px; }
-.attempt h3 { min-height: 2.4em; }
-.attempt p { min-height: 2.8em; font-weight: 500; }
+.attempt { min-height: 290px; }
+.attempt p { font-weight: 500; }
 .attempt .hot { color: #f0937b; } .attempt .warm { color: #e6b65a; } .attempt .cool { color: #b5cc9c; } .attempt .none { color: #cfc0a8; }
 .screen pre { margin: 24px 0 0; font: clamp(13px, 1.25vw, 16px)/1.5 var(--mono); }
 .screen pre span { display: block; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -179,9 +179,9 @@ html:not(.js) :is(.tries, .switches, .trip) canvas { display: none; }
   .screen { grid-column: 1; grid-row: auto; }
   .screen pre { margin-top: 16px; }
   .screen p { margin-top: 12px; }
-  .attempt { display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  .attempt { min-height: 0; display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 18px; align-items: center; }
   .attempt canvas { width: 70px; height: 70px; margin: 0; }
-  .attempt p { grid-column: 1 / -1; }
+  .attempt p { grid-column: 1 / -1; min-height: 2.8em; }
 }
 @media (max-width: 480px) {
   .map, .map div { gap: 4px; }
