@@ -260,6 +260,16 @@
   };
   addEventListener('scroll', follow, { passive: true });
   addEventListener('resize', follow);
+  /* Hold a figure in the middle of the screen while its track scrolls by. Returns how far along it is, from 0 to 1, or null when the figure is too tall to hold. */
+  const pin = (track, figure) => {
+    const room = innerHeight - 72, height = figure.offsetHeight, fits = height < room - 24;
+    const top = 72 + Math.round((room - height) / 2);
+    track.classList.toggle('pinned', fits);
+    figure.style.setProperty('--top', top + 'px');
+    if (!fits) return null;
+    const box = track.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (top - box.top) / Math.max(1, box.height - height)));
+  };
 
   /* ---------- the problem: four requests go through, then the missing check is put back ---------- */
   /* One slot of the app per request. state: 'idle', 'open' (nothing in the way) or 'shut' (the check is there). */
@@ -296,14 +306,10 @@
       gate.classList.add('live');
       rows.forEach((row) => to(row, 'idle'));
       scenes.push(() => {
-        const room = innerHeight - 72, pinned = gate.offsetHeight < room - 24;
-        const top = 72 + Math.round((room - gate.offsetHeight) / 2);
-        track.classList.toggle('pinned', pinned);
-        gate.style.setProperty('--top', top + 'px');
-        const box = track.getBoundingClientRect(), slack = Math.max(1, box.height - gate.offsetHeight);
+        const k = pin(track, gate);
         rows.forEach((row, i) => {
           const y = row.li.getBoundingClientRect().top / innerHeight;
-          const shut = pinned ? (top - box.top) / slack > 0.2 + i * 0.13 : y < 0.4;
+          const shut = k === null ? y < 0.4 : k > 0.2 + i * 0.13;
           to(row, shut ? 'shut' : y < 0.82 ? 'open' : 'idle');
         });
         const text = rows[0].state === 'shut' ? 'p.ause finds the missing check.\nYou approve the fix.' : 'Your app never checks who is asking.';
@@ -480,36 +486,82 @@
       });
     }
   }
-  follow();
-  document.fonts.ready.then(follow);
-
-  /* ---------- the example report: four groups as tabs (all visible without JavaScript) ---------- */
-  const piles = document.querySelector('.piles');
-  if (piles) {
-    const tabs = [...piles.querySelectorAll('a')];
-    const panels = tabs.map((t) => document.querySelector(t.hash));
-    const show = (n, focus) => {
-      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; panels[i].hidden = i !== n; });
-      if (focus) tabs[n].focus();
+  /* ---------- p.ause at work: it goes through an example app page by page, as the page scrolls ---------- */
+  /* The map follows the report of the service: one square per page, grouped by area. */
+  const scan = document.querySelector('.scan');
+  if (scan) {
+    const AREAS = [['Invoices', 8], ['Customers', 8], ['Team', 8], ['Payments', 7], ['Reports', 7]];
+    const FOUND = { 3: 'hot', 11: 'warm', 17: 'hot', 28: 'none', 34: 'warm', 36: 'none' }; // every other page: tried, no leak seen
+    const TRIES = [ // first page, what p.ause tries there, the answer
+      [0, 'Open the invoices without signing in', 'Refused'],
+      [3, 'Open company B\u2019s invoice as company A', 'It opened. That is a leak.'],
+      [11, 'See the names of all customers', 'It worked. Is that allowed?'],
+      [13, 'Delete a customer as a colleague', 'Refused'],
+      [17, 'Make yourself an admin', 'It worked. That is a leak.'],
+      [28, 'Send a payment notice as the bank', 'Not checked. It needs the bank\u2019s signature.'],
+      [31, 'Open a report after leaving the company', 'Refused']
+    ];
+    const COLOR = { hot: '#b5523a', warm: '#dba33a', cool: '#9db582', none: '#ede1cb', '': '#dccbac' };
+    const LINES = [[[4, 6], [6, 4], [8, 6], [10, 3]], [[4, 2], [4, 2, 7], [7, 6], [9, 6]], [[4, 6], [5, 6], [8, 2], [8, 2, 7]], [[4, 4], [7, 6], [8, 6], [9, 6]]];
+    const tile = (canvas, i, state) => {
+      const g = makeGrid(14, 14), p = painter(g), shade = state === '' ? '#c9b48c' : state === 'none' ? '#c3b39b' : INK;
+      p.rect(0, 0, 14, 14, COLOR[state]);
+      if (state === 'none') { p.rect(0, 0, 14, 1, '#a8987e'); p.rect(0, 13, 14, 1, '#a8987e'); p.rect(0, 0, 1, 14, '#a8987e'); p.rect(13, 0, 1, 14, '#a8987e'); }
+      p.rect(2, 2, 10, 10, state === '' ? '#ede1cb' : '#fffaf0');
+      LINES[(i * 5 + (i >> 2)) % 4].forEach(([y, w, x = 4]) => p.rect(x, y, w, 1, shade));
+      paint(canvas.getContext('2d'), g);
     };
-    piles.setAttribute('role', 'tablist');
-    piles.setAttribute('aria-label', 'Groups in the report');
-    tabs.forEach((t, i) => {
-      t.id = 'tab-' + panels[i].id;
-      t.setAttribute('role', 'tab');
-      t.setAttribute('aria-controls', panels[i].id);
-      panels[i].setAttribute('role', 'tabpanel');
-      panels[i].removeAttribute('aria-label');
-      panels[i].setAttribute('aria-labelledby', t.id);
-      t.addEventListener('click', (e) => { e.preventDefault(); show(i); });
-      t.addEventListener('keydown', (e) => {
-        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1, ' ': i }[e.key];
-        if (to === undefined) return;
-        e.preventDefault();
-        show((to + tabs.length) % tabs.length, true);
-      });
+    const pages = [];
+    AREAS.forEach(([name, size]) => {
+      const row = document.createElement('div'), label = document.createElement('span');
+      label.textContent = name;
+      row.append(label);
+      for (let n = 0; n < size; n++) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 14;
+        row.append(canvas);
+        pages.push({ canvas, state: null });
+      }
+      scan.querySelector('.map').append(row);
     });
-    show(0);
+    const kinds = ['hot', 'warm', 'cool', 'none'];
+    const totals = kinds.map((kind) => scan.querySelector('.counts .' + kind + ' b'));
+    const show = (done) => {
+      const sum = { hot: 0, warm: 0, cool: 0, none: 0 };
+      pages.forEach((page, i) => {
+        const state = i < done ? FOUND[i] || 'cool' : '';
+        if (state) sum[state] += 1;
+        if (page.state !== state) { page.state = state; tile(page.canvas, i, state); }
+      });
+      totals.forEach((b, i) => { b.textContent = sum[kinds[i]]; });
+    };
+    if (reduce) show(pages.length);
+    else {
+      const attempt = document.createElement('div'), view = document.createElement('canvas'), what = document.createElement('h3'), answer = document.createElement('p');
+      attempt.className = 'attempt';
+      view.width = view.height = 14;
+      view.setAttribute('aria-hidden', 'true');
+      attempt.append(view, what, answer);
+      scan.querySelector('.screen').prepend(attempt);
+      scan.classList.add('live');
+      const track = scan.parentNode;
+      let last = -1;
+      scenes.push(() => {
+        const k = pin(track, scan);
+        const at = k === null ? (innerHeight * 0.55 - scan.getBoundingClientRect().top) / (innerHeight * 0.75) : k;
+        const done = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length)));
+        scan.classList.toggle('fixed', at > 0.84);
+        if (done === last) return;
+        last = done;
+        show(done);
+        const [page, text, result] = TRIES.filter(([first]) => first < Math.max(1, done)).pop();
+        what.textContent = text;
+        tile(view, page, done ? FOUND[page] || 'cool' : ''); // the same page, up close
+        pages.forEach(({ canvas }, i) => canvas.classList.toggle('now', i === page && done < pages.length));
+        answer.textContent = done ? result : '';
+        answer.className = done ? FOUND[page] || 'cool' : '';
+      });
+    }
   }
 
   /* ---------- the switches: each lights a room, and its own line says what you get ---------- */
@@ -616,6 +668,9 @@
     let last = -1;
     loop(document.querySelector('.switches'), (t) => { const f = Math.floor(t / 125); if (f !== last) { last = f; draw(f); } });
   }
+
+  follow();
+  document.fonts.ready.then(follow);
 
   /* ---------- reveal on scroll ---------- */
   const reveal = new IntersectionObserver((entries) => {

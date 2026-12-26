@@ -158,73 +158,24 @@
       <h2>Every page gets a straight answer.</h2>
       <p>Share the report with a customer who asks how you protect their data.</p>
     </div>
-    <div class="report">
-      <p class="report-top">Example report for an invoicing app with 38 pages</p>
-      <div class="piles">
-        <a href="#pile-confirmed" class="hot"><b>2</b>Confirmed</a>
-        <a href="#pile-suspected" class="warm"><b>2</b>Suspected</a>
-        <a href="#pile-tried" class="cool"><b>32</b>Tried, no leak seen</a>
-        <a href="#pile-unchecked"><b>2</b>Not checked</a>
-      </div>
-
-      <section class="pile" id="pile-confirmed" aria-label="Confirmed">
-        <p class="pile-lead">It happened, and one of your rules forbids it.</p>
-        <ul class="finds">
-          <li><details>
-            <summary>A user at company A can open company B&rsquo;s invoice<span>See the proof and the fix</span></summary>
-            <div class="leak-more">
-              <ol class="proof">
-                <li>Company B creates invoice 42.</li>
-                <li>A user at company A opens it.</li>
-                <li>The app shows it. On a fresh copy, it happens again.</li>
-              </ol>
-              <div>
-                <pre class="pr-diff"><code><span class="del">- Invoice.get(id=invoice_id)</span><span class="add">+ Invoice.get(id=invoice_id, company=user.company)</span></code></pre>
-                <p>Company B still opens its own invoice, and the draft pull request waits for your review.</p>
-              </div>
-            </div>
-          </details></li>
-          <li><details>
-            <summary>An ordinary user can make someone an admin<span>See the proof and the fix</span></summary>
-            <div class="leak-more">
-              <ol class="proof">
-                <li>An ordinary user at company B signs in.</li>
-                <li>They give a colleague the admin role.</li>
-                <li>The app saves it. On a fresh copy, it happens again.</li>
-              </ol>
-              <div>
-                <pre class="pr-diff"><code><span class="add">+ require_admin(user, company)</span><span class="ctx">  member.role = new_role</span></code></pre>
-                <p>Admins can still give out the role, and the draft pull request waits for your review.</p>
-              </div>
-            </div>
-          </details></li>
+    <div class="scan-track">
+      <figure class="scan">
+        <figcaption>p.ause at work on an example app with 38 pages</figcaption>
+        <div class="map" aria-hidden="true"></div>
+        <div class="screen">
+          <div class="fix">
+            <h3>p.ause writes the fix and tests it.</h3>
+            <pre><code><span class="del">- invoices.all().one(id)</span><span class="add">+ invoices.of(user).one(id)</span></code></pre>
+            <p>It waits on GitHub until your team approves it.</p>
+          </div>
+        </div>
+        <ul class="counts">
+          <li class="hot"><b>2</b>Confirmed</li>
+          <li class="warm"><b>2</b>Suspected</li>
+          <li class="cool"><b>32</b>Tried, no leak seen</li>
+          <li class="none"><b>2</b>Not checked</li>
         </ul>
-      </section>
-
-      <section class="pile" id="pile-suspected" aria-label="Suspected">
-        <p class="pile-lead">Something points to a leak, and one piece of proof is missing.</p>
-        <ul class="finds">
-          <li><h3>Every customer can see the list of company names</h3><p>Is that intended?</p></li>
-          <li><h3>Invoice attachments may skip the company check</h3><p>No attachment could be created to try it.</p></li>
-        </ul>
-      </section>
-
-      <section class="pile" id="pile-tried" aria-label="Tried, no leak seen">
-        <p class="pile-lead">Everyone tried these pages and got only what your rules allow.</p>
-        <ul class="finds">
-          <li><h3>Delete an invoice</h3><p>Only the admin at company B could.</p></li>
-          <li><h3>Export a company&rsquo;s customers</h3><p>Only the two people at company B could.</p></li>
-          <li><h3>And 30 more pages</h3></li>
-        </ul>
-      </section>
-
-      <section class="pile" id="pile-unchecked" aria-label="Not checked">
-        <p class="pile-lead">p.ause says why, so you can test these pages another way.</p>
-        <ul class="finds">
-          <li><h3>Payment notice from the bank</h3><p>Needs a message signed by your bank.</p></li>
-          <li><h3>Yearly report</h3><p>Took longer than the time limit you set.</p></li>
-        </ul>
-      </section>
+      </figure>
     </div>
   </section>
 
