@@ -12,20 +12,43 @@
     const sprite = (ox, oy, rows, pal) => rows.forEach((row, j) => [...row].forEach((ch, i) => { if (pal[ch]) set(ox + i, oy + j, pal[ch]); }));
     return { set, rect, sprite, W, H };
   };
+  /* A whole picture goes to the canvas in one step, and only if it differs from the one that is there: every change costs a slow phone about 10 ms. */
+  const inks = new Map(), shown = new WeakMap();
+  const ink = (hex) => { // '#rrggbb' as the four bytes of one opaque pixel
+    if (!inks.has(hex)) { const n = parseInt(hex.slice(1), 16); inks.set(hex, new Uint32Array(new Uint8ClampedArray([n >> 16, (n >> 8) & 255, n & 255, 255]).buffer)[0]); }
+    return inks.get(hex);
+  };
   const paint = (ctx, g) => {
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    g.forEach((row, y) => row.forEach((c, x) => { if (c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); } }));
+    const h = g.length, w = g[0].length, was = shown.get(ctx), now = was || { image: ctx.createImageData(w, h) };
+    if (!was) {
+      now.dots = new Uint32Array(now.image.data.buffer);
+      shown.set(ctx, now);
+      ctx.canvas.addEventListener('contextrestored', () => ctx.putImageData(now.image, 0, 0)); // a phone may drop pictures while the tab is away
+    }
+    let same = !!was;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      const c = g[y][x], dot = c ? ink(c) : 0;
+      if (now.dots[i] !== dot) { now.dots[i] = dot; same = false; }
+    }
+    if (!same) ctx.putImageData(now.image, 0, 0);
   };
   const toCanvas = (w, h, g) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), g); return c; };
 
-  /* Run a draw loop only while the canvas is on screen and the tab is visible. */
+  /* Run a draw loop only while the canvas is on screen and the tab is visible.
+     draw returns for how many milliseconds its picture stays the same, and the page rests until then. For 0 it draws on every frame of the screen. */
   const loop = (canvas, draw) => {
-    let raf = 0, onScreen = false;
-    const tick = (t) => { draw(t); raf = requestAnimationFrame(tick); };
+    let raf = 0, timer = 0, running = false, onScreen = false;
+    const tick = (t) => {
+      const rest = draw(t);
+      if (rest) timer = setTimeout(() => tick(performance.now()), Math.ceil(rest));
+      else raf = requestAnimationFrame(tick);
+    };
     const sync = () => {
       const run = onScreen && !document.hidden && !reduce;
-      if (run && !raf) raf = requestAnimationFrame(tick);
-      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (run === running) return;
+      running = run;
+      if (run) raf = requestAnimationFrame(tick);
+      else { cancelAnimationFrame(raf); clearTimeout(timer); }
     };
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(canvas);
     document.addEventListener('visibilitychange', sync);
@@ -121,13 +144,9 @@
     let phase = phaseFor(new Date().getHours());
     let base = toCanvas(160, 64, streetGrid(phase));
     const petals = [[30, 22, 9, 0], [40, 18, 11, 2], [24, 30, 10, 4.5], [46, 26, 12, 1.2], [34, 14, 13, 6], [52, 20, 10, 3.3], [28, 26, 14, 7.5], [60, 24, 12, 5]];
-    let last = -1;
     const view = loop(street, (t) => {
-      const frame = Math.floor(t / 66);
-      if (frame === last) return;
-      last = frame;
       ctx.drawImage(base, 0, 0);
-      if (reduce) return;
+      if (reduce) return 0;
       ctx.fillStyle = PHASES[phase].stars ? '#c99aab' : '#f6c3cf';
       for (const [px, py, period, offset] of petals) {
         const k = ((t / 1000 + offset) % period) / period;
@@ -135,11 +154,11 @@
         const y = Math.round(py * 0.64 + k * 44);
         if (y < 57) ctx.fillRect(x, y, 1, 1);
       }
+      return 66 - t % 66; // 15 pictures a second
     });
     const cycle = () => {
       phase = ORDER[(ORDER.indexOf(phase) + 1) % ORDER.length];
       base = toCanvas(160, 64, streetGrid(phase));
-      last = -1;
       view.redraw();
     };
     street.addEventListener('click', cycle);
@@ -292,12 +311,12 @@
   };
   const gate = document.querySelector('.gate');
   if (gate) {
-    const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), code: li.querySelector('.out code'), began: 0 }));
-    const draw = ({ li, canvas, code }, ask, fix) => {
+    const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), wires: li.querySelectorAll('.wire'), code: li.querySelector('.out code'), began: 0 }));
+    const draw = ({ li, canvas, wires: [to, back], code }, ask, fix) => {
       slot(canvas, ask, fix);
-      li.style.setProperty('--in', between(ask, 0, 0.35));
-      li.style.setProperty('--yes', between(ask, 0.65, 1));
-      li.style.setProperty('--no', between(fix, 0.65, 1));
+      to.style.setProperty('--in', between(ask, 0, 0.35));
+      back.style.setProperty('--yes', between(ask, 0.65, 1));
+      back.style.setProperty('--no', between(fix, 0.65, 1));
       const state = ask < 0.95 ? 'idle' : fix < 0.9 ? 'open' : 'shut';
       if (li.className !== state) { li.className = state; code.textContent = code.dataset[state] || ''; }
     };
@@ -437,16 +456,18 @@ def remove(id: int, user=Depends(current_user)):
     const soft = (k) => k * k * (3 - 2 * k);
     const tone = (word) => (/^(def|return|str|int)$/.test(word) ? '#eba98a' : /^"/.test(word) ? '#a9c48d' : /^@/.test(word) ? '#e3c07a' : '#e2d6c1');
     const known = new Map();
-    const words = (text) => { // a string or a decorator stays in one piece
+    const words = (text) => { // each word with its colour; a string or a decorator stays in one piece
       if (!known.has(text)) known.set(text, text.split(/(\W)/).reduce((all, bit) => {
         const end = all[all.length - 1];
         if (end && ((end[0] === '"' && !(end.length > 1 && end.endsWith('"'))) || end === '@')) all[all.length - 1] += bit;
         else if (bit) all.push(bit);
         return all;
-      }, []));
+      }, []).map((word) => [word, tone(word)]));
       return known.get(text);
     };
     let near = null, first = 0, began = 0, from = 0; // from: the line it was at when it began to slow down
+    const breath = (s) => 0.95 + 0.05 * Math.cos((s - 7.6) * 1.7);
+    let stands = false, glow = -1; // the sign stands, and only its light still changes: glow is the step of colour it shows
 
     const draw = (s, racing) => {
       const w = ending.clientWidth, h = ending.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
@@ -461,7 +482,7 @@ def remove(id: int, user=Depends(current_user)):
       const say = (text, x, y, alpha, color) => {
         let at = 0;
         ctx.globalAlpha = alpha;
-        words(text).forEach((word) => { ctx.fillStyle = color || tone(word); ctx.fillText(word, x + at * one, y); at += word.length; });
+        words(text).forEach(([word, own]) => { ctx.fillStyle = color || own; ctx.fillText(word, x + at * one, y); at += word.length; });
         ctx.globalAlpha = 1;
       };
 
@@ -490,26 +511,32 @@ def remove(id: int, user=Depends(current_user)):
       // the cursor, then two of them
       const grow = soft(part(s, 6.3, 7.6)), tall = row * 0.86 + (h * 0.6 - row * 0.86) * grow, wide = one * 0.3 + (h * 0.17 - one * 0.3) * grow, gap = h * 0.17 * grow;
       const cx = x + (w / 2 - x) * grow, cy = y + (h / 2 - y) * grow;
-      ctx.globalAlpha = s < 3.4 || (s > 4.7 && s < 7.6) ? 1 : s < 7.6 ? (s * 2.2 % 1 < 0.6 ? 1 : 0.1) : 0.95 + 0.05 * Math.cos((s - 7.6) * 1.7);
+      ctx.globalAlpha = s < 3.4 || (s > 4.7 && s < 7.6) ? 1 : s < 7.6 ? (s * 2.2 % 1 < 0.6 ? 1 : 0.1) : breath(s);
       ctx.fillStyle = CURSOR;
       if (grow > 0) { ctx.fillRect(cx - gap / 2 - wide, cy - tall / 2, wide, tall); ctx.fillRect(cx + gap / 2, cy - tall / 2, wide, tall); }
       else ctx.fillRect(cx - wide / 2, cy - tall / 2, wide, tall);
       ctx.globalAlpha = 1;
     };
-    ending.addEventListener('pointermove', (e) => { near = { y: e.clientY - ending.getBoundingClientRect().top }; });
-    ending.addEventListener('pointerleave', () => { near = null; });
+    const point = (y) => { near = y; if (stands) redraw(); };
+    ending.addEventListener('pointermove', (e) => point({ y: e.clientY - ending.getBoundingClientRect().top }));
+    ending.addEventListener('pointerleave', () => point(null));
     const view2 = loop(ending, (t) => {
-      if (reduce) { draw(12); return; }
+      if (reduce) { draw(12); return 0; }
       if (!began) {
         first = first || t;
         from = ((t - first) / 1000 * SPEED) % CODE.length; // the same lines come round again, so it can go on for as long as needed
         const box = ending.getBoundingClientRect();
         if (box.top + box.height * 0.35 < innerHeight) began = t;
       }
-      draw((t - (began || t)) / 1000, !began);
+      const s = (t - (began || t)) / 1000, step = Math.round(breath(s) * 188); // 188: how far the sign's colour is from the background, in steps a screen can show
+      stands = s > 7.6;
+      if (!stands || step !== glow) draw(s, !began);
+      glow = step;
+      return stands ? 40 : 0;
     });
-    addEventListener('resize', view2.redraw);
-    document.fonts.load('500 19' + FONT).then(view2.redraw, () => {});
+    const redraw = () => { glow = -1; view2.redraw(); };
+    addEventListener('resize', redraw);
+    document.fonts.load('500 19' + FONT).then(redraw, () => {});
   }
 
   /* ---------- p.ause at work: it goes through an example app page by page, as the page scrolls ---------- */
@@ -660,9 +687,13 @@ def remove(id: int, user=Depends(current_user)):
       if (on) blink(me, 2, f);
     }
   };
-  const mix = (hex, k) => { // towards night, for a room with the light off
-    const n = parseInt(hex.slice(1), 16), night = [47, 38, 40];
-    return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * (1 - k) + night[i] * k)).join(',') + ')';
+  const dark = new Map();
+  const unlit = (hex) => { // three quarters of the way to night, for a room with the light off
+    if (!dark.has(hex)) {
+      const n = parseInt(hex.slice(1), 16), night = [47, 38, 40];
+      dark.set(hex, '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * 0.26 + night[i] * 0.74).toString(16).padStart(2, '0')).join(''));
+    }
+    return dark.get(hex);
   };
   const switches = [...document.querySelectorAll('.switches li')];
   if (switches.length === 4) {
@@ -680,7 +711,7 @@ def remove(id: int, user=Depends(current_user)):
       for (let x = 0; x < 48; x += 6) p.rect(x, 29, 1, 4, '#bfa57a');
       ROOMS[name](p, f + i * 7, lit);
       p.rect(23, 0, 2, 2, INK); p.rect(21, 2, 6, 1, INK); p.rect(22, 3, 4, 1, lit ? '#ffe08a' : '#8a7768');
-      if (!lit) g.forEach((row) => row.forEach((v, x) => { if (v) row[x] = mix(v, 0.74); }));
+      if (!lit) g.forEach((row) => row.forEach((v, x) => { if (v) row[x] = unlit(v); }));
       p.rect(0, 0, 48, 1, INK); p.rect(0, 33, 48, 1, INK); p.rect(0, 0, 1, 34, INK); p.rect(47, 0, 1, 34, INK);
       paint(c.getContext('2d'), g);
     });
@@ -716,8 +747,7 @@ def remove(id: int, user=Depends(current_user)):
       draw(1);
     };
     update();
-    let last = -1;
-    loop(document.querySelector('.switches'), (t) => { const f = Math.floor(t / 125); if (f !== last) { last = f; draw(f); } });
+    loop(document.querySelector('.switches'), (t) => { draw(Math.floor(t / 125)); return 125 - t % 125; });
   }
 
   follow();
