@@ -97,6 +97,7 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
 .steps li:hover .icon { transform: translateY(-3px); }
 .steps h3 { font-size: 19px; font-weight: 600; margin-top: 4px; }
 .steps p { font-size: 15px; color: var(--soft); }
+.steps p + p { margin-top: 4px; }
 
 @media (min-width: 1100px) { .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
