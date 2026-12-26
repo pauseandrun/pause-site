@@ -33,18 +33,19 @@
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="bars" aria-hidden="true"></span><span class="sr">Menu</span></button>
     <nav id="nav" aria-label="Main">
       <a href="#why">Why now</a>
-      <a href="#problem">The problem</a>
       <a href="#how">How it works</a>
+      <a href="#report">The report</a>
+      <a href="#control">Your control</a>
       <a href="#contact" class="nav-cta">Talk to us</a>
     </nav>
   </div>
 </header>
 
-<main id="main">
-  <section class="hero wrap">
+<main id="main" class="wrap">
+  <section class="hero">
     <h1>Ship fast.<br>Sleep well.</h1>
     <div class="hero-side">
-      <p>p.ause opens your app as every kind of user, finds where someone can reach more than they should, and writes a tested fix for your team to approve.</p>
+      <p>AI helps your team ship faster than anyone can review. p.ause opens your app as every kind of user, finds where someone can see, change or delete more than they should, and brings the proof and a tested fix. A human approves every change.</p>
       <div class="actions">
         <a class="btn" href="#contact">Talk to us</a>
         <a class="btn ghost" href="#how">How it works</a>
@@ -52,75 +53,211 @@
     </div>
   </section>
 
-  <figure class="scene wrap">
+  <figure class="scene">
     <canvas id="street" width="160" height="64" tabindex="0" role="button" aria-label="Pixel street with a blossoming tree, two people resting on a bench, someone walking a dog and someone working at a cafe table. Press Enter to change the time of day."></canvas>
   </figure>
 
-  <section id="why" class="band">
-    <div class="wrap">
+  <section id="why" class="block reveal">
+    <div class="head">
+      <p class="label">01 · Why now</p>
       <h2>Agents now write code.<br>But they can also run attacks.</h2>
-      <div class="crowd" data-sprite="bot" data-count="10" data-odd="9" data-odd-sprite="person" aria-hidden="true"></div>
-      <p>In one spying campaign in 2025, AI did 80 to 90% of the work. <a class="more" href="#figures">See the sources</a></p>
+      <p>The same speed that lets a small team ship in days lets an attacker probe in minutes. Review built for human pace can't keep up with either.</p>
     </div>
-  </section>
-
-  <section id="problem" class="block wrap">
-    <h2>One missing check, and your app says yes when it should say no.</h2>
-    <div class="problem">
-      <ul class="cases">
-        <li>See another customer&rsquo;s data</li>
-        <li>Read a colleague&rsquo;s private file</li>
-        <li>Delete without permission</li>
-        <li>Become an admin</li>
-        <li>Get in without signing in</li>
-        <li>Keep access after leaving</li>
-      </ul>
-      <div class="flows">
-        <figure class="flow bad">
-          <figcaption>Without the check</figcaption>
-          <div class="track">
-            <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
-            <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back hot">200 Company B&rsquo;s invoice</code></div>
-            <div class="node"><canvas data-sprite="api" width="16" height="16" aria-hidden="true"></canvas><span>Your app</span></div>
-            <div class="wire w2"><code class="msg out">where id = 42</code><span class="line"><i></i></span><code class="msg back">B&rsquo;s row</code></div>
-            <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Your database</span></div>
-          </div>
-        </figure>
-        <figure class="flow good">
-          <figcaption>After p.ause&rsquo;s fix</figcaption>
-          <div class="track">
-            <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
-            <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back cool">404 Not found</code></div>
-            <div class="node"><canvas data-sprite="api-check" width="16" height="16" aria-hidden="true"></canvas><span>Your app</span></div>
-            <div class="wire w2"><code class="msg out">where id = 42 and company = A</code><span class="line"><i></i></span><code class="msg back">no match</code></div>
-            <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Your database</span></div>
-          </div>
-        </figure>
+    <div class="stats">
+      <div class="stat">
+        <div class="pix crowd" data-sprite="bot" data-count="10" data-odd="9" data-odd-sprite="person" aria-hidden="true"></div>
+        <span class="num">80–90%</span>
+        <p>of a cyber-espionage campaign was carried out by an AI agent, with people stepping in only now and then.</p>
+        <a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Anthropic, 2025</a>
+      </div>
+      <div class="stat">
+        <div class="pix files" data-sprite="file" data-count="20" data-bad="1,3,4,7,9,10,13,16,18" aria-hidden="true"></div>
+        <span class="num">45%</span>
+        <p>of AI-generated code samples introduced a security flaw, across 80 coding tasks and more than 100 models.</p>
+        <a href="https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/" rel="noopener">Veracode, 2025</a>
+      </div>
+      <div class="stat">
+        <div class="pix crowd" data-sprite="lock" data-count="10" data-odd="0" data-odd-sprite="lock-open" data-bad="0" aria-hidden="true"></div>
+        <span class="num">No. 1</span>
+        <p>on the OWASP list of ten web security risks is broken access control, where people see or do things they were never meant to.</p>
+        <a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/" rel="noopener">OWASP Top 10, 2025</a>
       </div>
     </div>
   </section>
 
-  <section id="how" class="block wrap">
-    <h2 class="sr">How it works</h2>
-    <p class="story">p.ause runs a <a class="more" href="#copy">sealed copy</a> of your app and fills it with made-up people. Each of them tries what <a class="more" href="#rules">your rules</a> forbid. When someone gets through, you receive <a class="more" href="#proof">the proof</a> and <a class="more" href="#fix">a tested fix</a>. You decide <a class="more" href="#control">what p.ause may do</a> with your code.</p>
-    <table class="tries">
-      <caption>Example: an invoicing app, where invoice 42 belongs to company B</caption>
-      <thead>
-        <tr><td></td><th scope="col"><canvas data-sprite="visitor" width="16" height="16" aria-hidden="true"></canvas>Visitor<small>signed out</small></th><th scope="col"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas>User<small><span class="wide">company </span>A</small></th><th scope="col"><canvas data-sprite="user-b" width="16" height="16" aria-hidden="true"></canvas>User<small><span class="wide">company </span>B</small></th><th scope="col"><canvas data-sprite="admin-b" width="16" height="16" aria-hidden="true"></canvas>Admin<small><span class="wide">company </span>B</small></th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">See invoice 42</th><td>Refused</td><td class="leak"><span>Got in</span></td><td class="yes">Allowed</td><td class="yes">Allowed</td></tr>
-        <tr><th scope="row">Delete invoice 42</th><td>Refused</td><td>Refused</td><td>Refused</td><td class="yes">Allowed</td></tr>
-        <tr><th scope="row">Export company B&rsquo;s customers</th><td>Refused</td><td>Refused</td><td class="yes">Allowed</td><td class="yes">Allowed</td></tr>
-        <tr><th scope="row">Make someone an admin</th><td>Refused</td><td>Refused</td><td class="leak"><span>Got in</span></td><td class="yes">Allowed</td></tr>
-        <tr><th scope="row">Remove someone from company B</th><td>Refused</td><td>Refused</td><td>Refused</td><td class="yes">Allowed</td></tr>
-      </tbody>
-    </table>
-    <p class="after"><a class="more" href="#report">Open the report for this example</a></p>
+  <section id="problem" class="block reveal">
+    <div class="head">
+      <p class="label">02 · The problem</p>
+      <h2>One missing check, and your app says yes when it should say no.</h2>
+      <p>Every app has rules about who may see, change and delete what. A missing check is easy to overlook, because nothing looks broken.</p>
+    </div>
+    <ul class="cases">
+      <li>See another customer&rsquo;s data</li>
+      <li>Read a colleague&rsquo;s private file</li>
+      <li>Delete without permission</li>
+      <li>Become an admin</li>
+      <li>Get in without signing in</li>
+      <li>Keep access after leaving</li>
+    </ul>
+    <div class="flows">
+      <figure class="flow bad">
+        <figcaption><span class="tag">Broken</span>With the check missing</figcaption>
+        <div class="track">
+          <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
+          <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back hot">200 &middot; Company B&rsquo;s invoice</code></div>
+          <div class="node"><canvas data-sprite="api" width="16" height="16" aria-hidden="true"></canvas><span>Your API</span></div>
+          <div class="wire w2"><code class="msg out">where id = 42</code><span class="line"><i></i></span><code class="msg back">B&rsquo;s row</code></div>
+          <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Your database</span></div>
+        </div>
+      </figure>
+      <figure class="flow good">
+        <figcaption><span class="tag">Fixed</span>With p.ause</figcaption>
+        <div class="track">
+          <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
+          <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back cool">404 &middot; Not found</code></div>
+          <div class="node"><canvas data-sprite="api-check" width="16" height="16" aria-hidden="true"></canvas><span>Your API</span></div>
+          <div class="wire w2"><code class="msg out">where id = 42 and company = A</code><span class="line"><i></i></span><code class="msg back">no match</code></div>
+          <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Your database</span></div>
+        </div>
+      </figure>
+    </div>
   </section>
 
-  <section id="contact" class="block cta wrap">
+  <section id="how" class="block reveal">
+    <div class="head">
+      <p class="label">03 · How it works</p>
+      <h2>Your app, tried as every kind of person who uses it.</h2>
+      <p>p.ause works in a sealed copy, far from your real customers. It checks again with every new version, so security keeps up with your agents.</p>
+    </div>
+    <ol class="steps">
+      <li><canvas class="icon" data-icon="connect" width="16" height="16" aria-hidden="true"></canvas><h3>Connect</h3><p>Pick a repository on GitHub. p.ause gets permission to read it and works out how your app starts.</p></li>
+      <li><canvas class="icon" data-icon="rules" width="16" height="16" aria-hidden="true"></canvas><h3>Agree on the rules</h3><p>p.ause drafts plain sentences, such as &ldquo;only an admin can remove a colleague&rdquo;. You confirm each one.</p></li>
+      <li><canvas class="icon" data-icon="people" width="16" height="16" aria-hidden="true"></canvas><h3>Try everything</h3><p>A sealed copy of your app fills with made-up people. Visitors, colleagues, admins and people who left all try to see, change and delete what they shouldn&rsquo;t.</p></li>
+      <li><canvas class="icon" data-icon="fix" width="16" height="16" aria-hidden="true"></canvas><h3>Prove and fix</h3><p>A leak has to happen twice to count as confirmed. p.ause then writes a small fix and runs every attempt again.</p></li>
+      <li><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><h3>You approve</h3><p>The fix arrives as a draft pull request with its proof. Someone on your team decides and merges.</p></li>
+    </ol>
+    <figure class="tries">
+      <figcaption><span class="tag">Example</span>An invoicing app, where invoice 42 belongs to company B</figcaption>
+      <table>
+        <thead>
+          <tr><td></td><th scope="col"><canvas data-sprite="visitor" width="16" height="16" aria-hidden="true"></canvas>Visitor<small>signed out</small></th><th scope="col"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas>User<small><span class="wide">company </span>A</small></th><th scope="col"><canvas data-sprite="user-b" width="16" height="16" aria-hidden="true"></canvas>User<small><span class="wide">company </span>B</small></th><th scope="col"><canvas data-sprite="admin-b" width="16" height="16" aria-hidden="true"></canvas>Admin<small><span class="wide">company </span>B</small></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">See invoice 42<code>GET /invoices/42</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Delete invoice 42<code>DELETE /invoices/42</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Export company B&rsquo;s customers<code>GET /companies/b/customers.csv</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Make someone an admin<code>PUT /companies/b/users/7/role</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Remove someone from company B<code>DELETE /companies/b/users/7</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+        </tbody>
+      </table>
+      <p class="tries-sum">20 attempts, and two got through that your rules forbid. A user at company A saw company B&rsquo;s invoice, and an ordinary user handed out the admin role.</p>
+    </figure>
+  </section>
+
+  <section id="report" class="block reveal">
+    <div class="head">
+      <p class="label">04 · The report</p>
+      <h2>Every page gets a straight answer.</h2>
+      <p>Each page lands in one of four groups, including the ones p.ause couldn&rsquo;t check. Share the report with a customer who asks how you protect their data.</p>
+    </div>
+    <div class="report">
+      <p class="report-top"><span class="tag">Example</span>Report for an invoicing app with 38 pages</p>
+      <div class="piles">
+        <a href="#pile-confirmed" class="hot"><b>2</b>Confirmed</a>
+        <a href="#pile-suspected" class="warm"><b>2</b>Suspected</a>
+        <a href="#pile-tried" class="cool"><b>32</b>Tried, no leak seen</a>
+        <a href="#pile-unchecked"><b>2</b>Not checked</a>
+      </div>
+
+      <section class="pile" id="pile-confirmed" aria-label="Confirmed">
+        <p class="pile-lead">It happened, and one of your rules forbids it. The first of the two, in full:</p>
+        <div class="pr">
+          <div class="pr-main">
+            <div class="pr-head"><span class="tag">Proof</span><span class="pr-meta">Repeated on a fresh copy, same result</span></div>
+            <h3 class="pr-title">A user at company A can open company B&rsquo;s invoice</h3>
+            <ol class="proof">
+              <li>Company B creates invoice 42.</li>
+              <li>A user at company A signs in and opens <code>/invoices/42</code>.</li>
+              <li>The app answers 200 and shows the invoice.</li>
+            </ol>
+            <p class="rule"><b>Your rule</b>A customer never sees another company&rsquo;s invoices.</p>
+          </div>
+          <div class="pr-main">
+            <div class="pr-head"><span class="tag">Draft pull request</span><span class="pr-meta">Opened by p.ause &middot; 1 file changed</span></div>
+            <h3 class="pr-title">Check the company before returning an invoice</h3>
+            <pre class="pr-diff"><code><span class="del">- Invoice.get(id=invoice_id)</span><span class="add">+ Invoice.get(id=invoice_id, company=user.company)</span></code></pre>
+            <ul class="pr-checks">
+              <li class="ok">Company A now gets &ldquo;not found&rdquo;</li>
+              <li class="ok">Company B still opens its own invoice</li>
+              <li class="ok">All other attempts and your own tests pass</li>
+              <li class="wait">Waiting for your review. Only your team can merge.</li>
+            </ul>
+          </div>
+        </div>
+        <ul class="finds">
+        <li><h4>An ordinary user can make someone an admin</h4><code>PUT /companies/&#123;id&#125;/users/&#123;id&#125;/role</code><p>Your rule: only an admin can give out the admin role. Happened twice, and the tested fix is in its own draft pull request.</p></li>
+        </ul>
+      </section>
+
+      <section class="pile" id="pile-suspected" aria-label="Suspected">
+        <p class="pile-lead">Something points to a leak, and one piece of proof is missing.</p>
+        <ul class="finds">
+        <li><h4>Every customer can see the list of company names</h4><code>GET /companies</code><p>One question for you: are company names meant to be visible to all customers?</p></li>
+        <li><h4>Invoice attachments may skip the company check</h4><code>GET /attachments/&#123;id&#125;</code><p>The code has no check here, and the attempt stopped because no attachment could be created.</p></li>
+        </ul>
+      </section>
+
+      <section class="pile" id="pile-tried" aria-label="Tried, no leak seen">
+        <p class="pile-lead">Each kind of person tried these pages and was refused, or saw only what your rules allow.</p>
+        <ul class="finds">
+        <li><h4>Delete an invoice</h4><code>DELETE /invoices/&#123;id&#125;</code><p>4 people tried. Only the admin at company B could.</p></li>
+        <li><h4>Export a company&rsquo;s customers</h4><code>GET /companies/&#123;id&#125;/customers.csv</code><p>4 people tried. Both people at company B could, the other two were refused.</p></li>
+        <li><h4>Remove someone from a company</h4><code>DELETE /companies/&#123;id&#125;/users/&#123;id&#125;</code><p>4 people tried. Only the admin at company B could.</p></li>
+        <li><h4>And 29 more pages</h4><code>38 pages in total</code><p>The full list shows every page, every person and every answer.</p></li>
+        </ul>
+      </section>
+
+      <section class="pile" id="pile-unchecked" aria-label="Not checked">
+        <p class="pile-lead">p.ause couldn&rsquo;t try these pages, and says why, so you can test them another way.</p>
+        <ul class="finds">
+        <li><h4>Payment notice from the bank</h4><code>POST /webhooks/bank</code><p>Needs a message signed by your bank.</p></li>
+        <li><h4>Yearly report</h4><code>GET /reports/yearly</code><p>Took longer than the time limit you set.</p></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section id="control" class="block reveal">
+    <div class="head">
+      <p class="label">05 · Your control</p>
+      <h2>You decide what p.ause may do with your code.</h2>
+      <p>An administrator of the repository approves p.ause once, with four switches. Cancel whenever you like: checks stop and the stored code is deleted.</p>
+    </div>
+    <ul class="switches">
+      <li class="on"><i aria-hidden="true"></i><h3>Read the code</h3><span>On</span><p>Only the repositories you pick, and only to read. Everything else needs this one.</p></li>
+      <li><i aria-hidden="true"></i><h3>Run it in a sealed copy</h3><span>Off until you agree</span><p>Made-up people, made-up data and no internet. The copy is thrown away after each check.</p></li>
+      <li><i aria-hidden="true"></i><h3>Use an outside AI model</h3><span>Off until you agree</span><p>Parts of the code go to one provider you know by name, with passwords and keys removed first.</p></li>
+      <li><i aria-hidden="true"></i><h3>Propose fixes on GitHub</h3><span>Off until you agree</span><p>Fixes open as draft pull requests. While this is off, you receive them as a file.</p></li>
+    </ul>
+    <p class="note">Every approval, change and cancellation is recorded with a name and a time, and you can download the list.</p>
+  </section>
+
+  <section id="principles" class="block reveal">
+    <div class="head">
+      <p class="label">06 · How we work</p>
+      <h2>What you can count on.</h2>
+    </div>
+    <div class="principles">
+    <div><h3>Confirmed means it happened</h3><p>Twice, the second time on a fresh copy, and against a rule you agreed to or one your app already follows elsewhere.</p></div>
+    <div><h3>AI suggests, rules decide</h3><p>A model may propose a rule, an attempt or a fix. Plain code gives the verdict, and no model can mark a leak as confirmed.</p></div>
+    <div><h3>We show our work</h3><p>We never call an app &ldquo;secure&rdquo;. Each report lists what was tried, how, and what was left out.</p></div>
+    <div><h3>People decide</h3><p>Only the repositories you choose, and nothing merges without your team.</p></div>
+    </div>
+  </section>
+
+  <section id="contact" class="block cta reveal">
     <h2>Who can do what in your app?</h2>
+    <p>Tell us about your product, and we&rsquo;ll show you how p.ause checks it.</p>
     <a class="btn" href="mailto:hello@pauseand.run?subject=p.ause">hello@pauseand.run</a>
   </section>
 </main>
@@ -130,83 +267,6 @@
   <a href="mailto:security@pauseand.run">Report a security issue</a>
   <span>© 2026 p.ause</span>
 </footer>
-<dialog id="figures" class="panel" aria-labelledby="figures-title">
-  <a class="close" href="#why" aria-label="Close"></a>
-  <h2 id="figures-title">Why now</h2>
-  <dl class="facts">
-    <dt>80 to 90%</dt><dd>of a spying campaign was carried out by an AI agent, with people stepping in only now and then. <a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Anthropic, 2025</a></dd>
-    <dt>45%</dt><dd>of AI-written code samples had a security flaw, across 80 tasks and more than 100 models. <a href="https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/" rel="noopener">Veracode, 2025</a></dd>
-    <dt>First of ten</dt><dd>on the best-known list of web security risks is broken access control: people reaching what they shouldn&rsquo;t. <a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/" rel="noopener">OWASP, 2025</a></dd>
-  </dl>
-</dialog>
-
-<dialog id="copy" class="panel" aria-labelledby="copy-title">
-  <a class="close" href="#how" aria-label="Close"></a>
-  <h2 id="copy-title">A sealed copy</h2>
-  <p>p.ause works out how your app starts, then runs it on a machine made for this one check. It has made-up data and no internet, so your real customers are never touched.</p>
-  <p>The copy is thrown away afterwards. The next version of your app gets a new one.</p>
-</dialog>
-
-<dialog id="rules" class="panel" aria-labelledby="rules-title">
-  <a class="close" href="#how" aria-label="Close"></a>
-  <h2 id="rules-title">Your rules</h2>
-  <p>p.ause drafts short sentences about who may do what. You confirm, change or remove each one, for example:</p>
-  <ul class="quotes">
-    <li>A customer never sees another company&rsquo;s invoices.</li>
-    <li>Only an admin can remove a colleague.</li>
-    <li>Someone who left the company can&rsquo;t open anything.</li>
-  </ul>
-</dialog>
-
-<dialog id="proof" class="panel" aria-labelledby="proof-title">
-  <a class="close" href="#how" aria-label="Close"></a>
-  <h2 id="proof-title">What counts as proof</h2>
-  <ol>
-    <li>It happened in the sealed copy.</li>
-    <li>It happened again on a fresh one.</li>
-    <li>One of your rules forbids it, or your app itself refuses it elsewhere.</li>
-  </ol>
-  <p>AI helps to find where to look. It can&rsquo;t mark anything as confirmed.</p>
-</dialog>
-
-<dialog id="fix" class="panel" aria-labelledby="fix-title">
-  <a class="close" href="#how" aria-label="Close"></a>
-  <h2 id="fix-title">A tested fix</h2>
-  <pre class="diff"><code><span class="del">- Invoice.get(id=invoice_id)</span><span class="add">+ Invoice.get(id=invoice_id, company=user.company)</span></code></pre>
-  <p>p.ause runs every attempt again on the fixed copy, together with your own tests. The people who had access before must still have it.</p>
-  <p>The fix opens as a draft pull request, and only your team can merge it.</p>
-</dialog>
-
-<dialog id="control" class="panel" aria-labelledby="control-title">
-  <a class="close" href="#how" aria-label="Close"></a>
-  <h2 id="control-title">What p.ause may do</h2>
-  <p>An administrator of the repository decides once. Only reading is on at the start.</p>
-  <ul class="switches">
-    <li class="on"><i aria-hidden="true"></i><h3>Read the code</h3><p>Only the repositories you pick.</p></li>
-    <li><i aria-hidden="true"></i><h3>Run it in a sealed copy</h3><p>With made-up data and no internet.</p></li>
-    <li><i aria-hidden="true"></i><h3>Use an outside AI model</h3><p>One provider you know by name. Passwords and keys are removed first.</p></li>
-    <li><i aria-hidden="true"></i><h3>Propose fixes on GitHub</h3><p>While this is off, you get fixes as a file.</p></li>
-  </ul>
-  <p>If you cancel, checks stop and the stored code is deleted.</p>
-</dialog>
-
-<dialog id="report" class="panel" aria-labelledby="report-title">
-  <a class="close" href="#how" aria-label="Close"></a>
-  <h2 id="report-title">Report for the example app</h2>
-  <p>38 pages, each in one of four groups.</p>
-  <details open><summary><b>2</b>Confirmed</summary><ul>
-    <li>A user at company A can open company B&rsquo;s invoice. Fix ready.</li>
-    <li>An ordinary user can make someone an admin. Fix ready.</li></ul></details>
-  <details><summary><b>2</b>Suspected</summary><ul>
-    <li>Every customer can see the list of company names. Is that intended?</li>
-    <li>Invoice attachments may skip the company check. The attempt stopped because no attachment could be created.</li></ul></details>
-  <details><summary><b>32</b>Tried, no leak seen</summary><ul>
-    <li>Everyone who should be refused was refused. The full report lists each page and each person.</li></ul></details>
-  <details><summary><b>2</b>Not checked</summary><ul>
-    <li>Payment notice: needs a message signed by the bank.</li>
-    <li>Yearly report: took longer than the time limit.</li></ul></details>
-</dialog>
-
 <script src="machi.js" defer></script>
 </body>
 </html>

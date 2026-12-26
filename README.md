@@ -4,8 +4,7 @@ Landing page for p.ause at https://pauseand.run, served by GitHub Pages from the
 
 - `index.html`, `machi.css`, `machi.js`: the page (the "Machi" design; pixel scenes are drawn on `<canvas>` by `machi.js`). No build step.
 - The six cases in "The problem" are listed in `index.html` (`.cases`) and drawn by `machi.js` (`CASES`), in the same order.
-- Details open in side panels: a link with class `more` opens the `<dialog class="panel">` with the same id. Without JavaScript they open through `:target`.
-- The example table and its report are invented and labelled as an example. Their numbers must add up (38 pages).
+- The example table and the example report are invented and labelled "Example". Their numbers must add up (38 pages, 20 attempts).
 - `fonts/`: self-hosted Inter and JetBrains Mono (latin subset, SIL Open Font License; licence texts alongside). No third-party requests.
 - `og.png`: link-preview image (1200x630), a still of the daytime street scene.
 - `404.html`: not-found page. Uses absolute paths because GitHub Pages serves it at any missing URL.
