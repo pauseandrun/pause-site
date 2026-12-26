@@ -3,10 +3,11 @@
 Landing page for p.ause at https://pauseand.run, served by GitHub Pages from the `main` branch root.
 
 - `index.html`, `machi.css`, `machi.js`: the page (the "Machi" design; pixel scenes are drawn on `<canvas>` by `machi.js`). No build step.
-- The four people in "The problem" are listed in `index.html` (`.people`). `machi.js` draws them (`PEOPLE`) and holds what each one asks (`ASKS`), in the same order.
+- The four requests in "The problem" (`.gate`) are in `index.html`, each with its answer without the check and with it. `machi.js` ties them to the scroll position: first every request gets a yes, then the checks drop in. Without JavaScript, or with reduced motion, both answers show.
 - The example report is invented and labelled as an example. Its numbers must add up (38 pages).
-- The invoice example (`.tries`): the table in `index.html` holds the outcome, `yes`, `no` or `leak` (the app lets in someone without a key). `machi.js` turns it into the version people can play.
-- The switches (`.switches`): `machi.js` draws a room for each (`ROOMS`) and writes the line that says what you get. The rules follow the product design: everything needs reading, and nothing is confirmed or fixed without the sealed copy.
+- The invoice example (`.tries`) is in `index.html` with its answers. `machi.js` draws the people and gives the answers one by one as the section scrolls into view.
+- The switches (`.switches`): `machi.js` draws a room for each (`ROOMS`) and writes the line under each one (`says`). The rules follow the product design: everything needs reading, and nothing is confirmed or fixed without the sealed copy.
+- "What you can count on" (`.trip`): one pixel street cut into four canvases. A van carries the fix past four stops (`STOPS`), as far as the visitor has scrolled.
 - `fonts/`: self-hosted Inter and JetBrains Mono (latin subset, SIL Open Font License; licence texts alongside). No third-party requests.
 - `og.png`: link-preview image (1200x630), a still of the daytime street scene.
 - `404.html`: not-found page. Uses absolute paths because GitHub Pages serves it at any missing URL.

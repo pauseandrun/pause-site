@@ -89,32 +89,39 @@
       <h2>One missing check, and your app says yes when it should say no.</h2>
       <p>A missing check is easy to overlook, because nothing looks broken.</p>
     </div>
-    <ul class="people" aria-label="Who is asking">
-      <li><q>Show me another company&rsquo;s invoice.</q><canvas data-person="customer" width="48" height="33" aria-hidden="true"></canvas><b>Customer</b></li>
-      <li><q>Make me an admin.</q><canvas data-person="member" width="48" height="33" aria-hidden="true"></canvas><b>Team member</b></li>
-      <li><q>Give me the customer list.</q><canvas data-person="visitor" width="48" height="33" aria-hidden="true"></canvas><b>Visitor, not signed in</b></li>
-      <li><q>Open that report from my old job.</q><canvas data-person="leaver" width="48" height="33" aria-hidden="true"></canvas><b>Former employee</b></li>
-    </ul>
-    <div class="flows">
-      <figure class="flow bad">
-        <figcaption><b class="say">Yes.</b>With the check missing</figcaption>
-        <div class="track">
-          <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
-          <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back hot">200 &middot; Company B&rsquo;s invoice</code></div>
-          <div class="node"><canvas data-sprite="api" width="16" height="16" aria-hidden="true"></canvas><span>Your API</span></div>
-          <div class="wire w2"><code class="msg out">where id = 42</code><span class="line"><i></i></span><code class="msg back">B&rsquo;s row</code></div>
-          <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Your database</span></div>
-        </div>
-      </figure>
-      <figure class="flow good">
-        <figcaption><b class="say">No.</b>With p.ause</figcaption>
-        <div class="track">
-          <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
-          <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back cool">404 &middot; Not found</code></div>
-          <div class="node"><canvas data-sprite="api-check" width="16" height="16" aria-hidden="true"></canvas><span>Your API</span></div>
-          <div class="wire w2"><code class="msg out">where id = 42 and company = A</code><span class="line"><i></i></span><code class="msg back">no match</code></div>
-          <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Your database</span></div>
-        </div>
+    <div class="gate-track">
+      <figure class="gate">
+        <figcaption><p>The same four requests, without the check and with it.</p><span>Your app</span></figcaption>
+        <ul>
+          <li>
+            <p class="q"><small>Customer at company A</small>Show me company B&rsquo;s invoice.</p>
+            <span class="wire" aria-hidden="true"><code>GET /invoices/42</code></span>
+            <canvas width="40" height="22" aria-hidden="true"></canvas>
+            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="404"></code></span>
+            <div class="a"><p class="yes"><b>Yes.</b>Here is company B&rsquo;s invoice.</p><p class="no"><b>No.</b>That invoice isn&rsquo;t yours.</p></div>
+          </li>
+          <li>
+            <p class="q"><small>Team member</small>Make me an admin.</p>
+            <span class="wire" aria-hidden="true"><code>PATCH /me</code></span>
+            <canvas width="40" height="22" aria-hidden="true"></canvas>
+            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
+            <div class="a"><p class="yes"><b>Yes.</b>You are an admin now.</p><p class="no"><b>No.</b>Only an admin can do that.</p></div>
+          </li>
+          <li>
+            <p class="q"><small>Visitor, not signed in</small>Give me the customer list.</p>
+            <span class="wire" aria-hidden="true"><code>GET /customers</code></span>
+            <canvas width="40" height="22" aria-hidden="true"></canvas>
+            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="401"></code></span>
+            <div class="a"><p class="yes"><b>Yes.</b>Here is every customer.</p><p class="no"><b>No.</b>Sign in first.</p></div>
+          </li>
+          <li>
+            <p class="q"><small>Former employee</small>Open last quarter&rsquo;s report.</p>
+            <span class="wire" aria-hidden="true"><code>GET /reports/q4</code></span>
+            <canvas width="40" height="22" aria-hidden="true"></canvas>
+            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
+            <div class="a"><p class="yes"><b>Yes.</b>Here is the report.</p><p class="no"><b>No.</b>You left the team.</p></div>
+          </li>
+        </ul>
       </figure>
     </div>
   </section>
@@ -134,20 +141,15 @@
     <figure class="tries">
       <figcaption>
         <h3>Who should be able to open invoice 42?</h3>
-        <p>Two companies share this example app, and the invoice belongs to company B.</p>
+        <p>It belongs to company B, so only the two people from company B have a key. The user at company A got in without a key. That is a leak, and p.ause looks for them on every page.</p>
       </figcaption>
-      <table>
-        <thead>
-          <tr><th scope="col" class="thing"><canvas data-thing="invoice" width="68" height="32" aria-hidden="true"></canvas>Invoice 42<small>company B</small></th><th scope="col"><canvas data-who="visitor" width="32" height="32" aria-hidden="true"></canvas>Visitor<small>not signed in</small></th><th scope="col"><canvas data-who="customer" width="32" height="32" aria-hidden="true"></canvas>User<small>company A</small></th><th scope="col"><canvas data-who="member" width="32" height="32" aria-hidden="true"></canvas>User<small>company B</small></th><th scope="col"><canvas data-who="admin" width="32" height="32" aria-hidden="true"></canvas>Admin<small>company B</small></th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">See invoice 42</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Delete invoice 42</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Export company B&rsquo;s customers</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Make someone an admin</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Remove someone from company B</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-        </tbody>
-      </table>
+      <ul>
+        <li class="thing"><canvas data-thing="invoice" width="68" height="36" aria-hidden="true"></canvas>Invoice 42<small>company B</small></li>
+        <li><canvas data-who="visitor" width="32" height="36" aria-hidden="true"></canvas>Visitor<small>not signed in</small><b class="no">Refused</b></li>
+        <li><canvas data-who="customer" width="32" height="36" aria-hidden="true"></canvas>User<small>company A</small><b class="leak">Got in</b></li>
+        <li><canvas data-who="member" width="32" height="36" aria-hidden="true"></canvas>User<small>company B</small><b class="yes">Allowed</b></li>
+        <li><canvas data-who="admin" width="32" height="36" aria-hidden="true"></canvas>Admin<small>company B</small><b class="yes">Allowed</b></li>
+      </ul>
     </figure>
   </section>
 
@@ -242,13 +244,14 @@
   <section id="principles" class="block reveal">
     <div class="head">
       <h2>What you can count on.</h2>
+      <p>Every fix makes the same trip before it reaches your code.</p>
     </div>
-    <div class="principles">
-    <div><h3>Confirmed means it happened</h3><p>Twice, the second time on a fresh copy, and against a rule you agreed to or one your app already follows elsewhere.</p></div>
-    <div><h3>AI suggests, rules decide</h3><p>A model may propose a rule, an attempt or a fix. Plain code gives the verdict.</p></div>
-    <div><h3>We show our work</h3><p>We never call an app &ldquo;secure&rdquo;. Each report lists what was tried, how, and what was left out.</p></div>
-    <div><h3>People decide</h3><p>Nothing merges without your team.</p></div>
-    </div>
+    <ol class="trip">
+      <li><canvas width="48" height="44" aria-hidden="true"></canvas><h3>AI suggests, rules decide</h3><p>A model may have the idea. Plain code gives the verdict.</p></li>
+      <li><canvas width="48" height="44" aria-hidden="true"></canvas><h3>Confirmed means it happened twice</h3><p>The second time on a fresh copy, and against a rule you confirmed or one your app already follows.</p></li>
+      <li><canvas width="48" height="44" aria-hidden="true"></canvas><h3>You see what was left out</h3><p>We never call an app &ldquo;secure&rdquo;. The report lists what was tried and what wasn&rsquo;t.</p></li>
+      <li><canvas width="48" height="44" aria-hidden="true"></canvas><h3>Nothing merges without your team</h3><p>The fix waits until a person says yes.</p></li>
+    </ol>
   </section>
 
   <section id="contact" class="block cta reveal">
