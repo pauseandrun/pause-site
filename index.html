@@ -59,9 +59,8 @@
 
   <section id="why" class="block reveal">
     <div class="head">
-      <p class="label">01 · Why now</p>
       <h2>Agents now write code.<br>But they can also run attacks.</h2>
-      <p>The same speed that lets a small team ship in days lets an attacker probe in minutes. Review built for human pace can't keep up with either.</p>
+      <p>The same speed that lets a small team ship in days lets an attacker probe in minutes.</p>
     </div>
     <div class="stats">
       <div class="stat">
@@ -87,9 +86,8 @@
 
   <section id="problem" class="block reveal">
     <div class="head">
-      <p class="label">02 · The problem</p>
       <h2>One missing check, and your app says yes when it should say no.</h2>
-      <p>Every app has rules about who may see, change and delete what. A missing check is easy to overlook, because nothing looks broken.</p>
+      <p>A missing check is easy to overlook, because nothing looks broken.</p>
     </div>
     <ul class="cases">
       <li>See another customer&rsquo;s data</li>
@@ -125,16 +123,15 @@
 
   <section id="how" class="block reveal">
     <div class="head">
-      <p class="label">03 · How it works</p>
       <h2>Your app, tried as every kind of person who uses it.</h2>
-      <p>p.ause works in a sealed copy, far from your real customers. It checks again with every new version, so security keeps up with your agents.</p>
+      <p>p.ause checks again with every new version, so security keeps up with your agents.</p>
     </div>
     <ol class="steps">
       <li><canvas class="icon" data-icon="connect" width="16" height="16" aria-hidden="true"></canvas><h3>Connect</h3><p>Pick a repository on GitHub. p.ause gets permission to read it and works out how your app starts.</p></li>
       <li><canvas class="icon" data-icon="rules" width="16" height="16" aria-hidden="true"></canvas><h3>Agree on the rules</h3><p>p.ause drafts plain sentences, such as &ldquo;only an admin can remove a colleague&rdquo;. You confirm each one.</p></li>
-      <li><canvas class="icon" data-icon="people" width="16" height="16" aria-hidden="true"></canvas><h3>Try everything</h3><p>A sealed copy of your app fills with made-up people. Visitors, colleagues, admins and people who left all try to see, change and delete what they shouldn&rsquo;t.</p></li>
-      <li><canvas class="icon" data-icon="fix" width="16" height="16" aria-hidden="true"></canvas><h3>Prove and fix</h3><p>A leak has to happen twice to count as confirmed. p.ause then writes a small fix and runs every attempt again.</p></li>
-      <li><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><h3>You approve</h3><p>The fix arrives as a draft pull request with its proof. Someone on your team decides and merges.</p></li>
+      <li><canvas class="icon" data-icon="people" width="16" height="16" aria-hidden="true"></canvas><h3>Try everything</h3><p>A sealed copy of your app, far from your real customers, fills with made-up people. Visitors, colleagues, admins and people who left all try what they shouldn&rsquo;t.</p></li>
+      <li><canvas class="icon" data-icon="fix" width="16" height="16" aria-hidden="true"></canvas><h3>Prove and fix</h3><p>p.ause repeats each leak to prove it, writes a small fix and runs every attempt again.</p></li>
+      <li><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><h3>You approve</h3><p>The fix arrives as a draft pull request with its proof. Your team decides.</p></li>
     </ol>
     <figure class="tries">
       <figcaption><span class="tag">Example</span>An invoicing app, where invoice 42 belongs to company B</figcaption>
@@ -150,15 +147,14 @@
           <tr><th scope="row">Remove someone from company B<code>DELETE /companies/b/users/7</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
         </tbody>
       </table>
-      <p class="tries-sum">20 attempts, and two got through that your rules forbid. A user at company A saw company B&rsquo;s invoice, and an ordinary user handed out the admin role.</p>
+      <p class="tries-sum">20 attempts, and two got through that your rules forbid.</p>
     </figure>
   </section>
 
   <section id="report" class="block reveal">
     <div class="head">
-      <p class="label">04 · The report</p>
       <h2>Every page gets a straight answer.</h2>
-      <p>Each page lands in one of four groups, including the ones p.ause couldn&rsquo;t check. Share the report with a customer who asks how you protect their data.</p>
+      <p>Share the report with a customer who asks how you protect their data.</p>
     </div>
     <div class="report">
       <p class="report-top"><span class="tag">Example</span>Report for an invoicing app with 38 pages</p>
@@ -170,7 +166,7 @@
       </div>
 
       <section class="pile" id="pile-confirmed" aria-label="Confirmed">
-        <p class="pile-lead">It happened, and one of your rules forbids it. The first of the two, in full:</p>
+        <p class="pile-lead">It happened, and one of your rules forbids it.</p>
         <div class="pr">
           <div class="pr-main">
             <div class="pr-head"><span class="tag">Proof</span><span class="pr-meta">Repeated on a fresh copy, same result</span></div>
@@ -190,12 +186,12 @@
               <li class="ok">Company A now gets &ldquo;not found&rdquo;</li>
               <li class="ok">Company B still opens its own invoice</li>
               <li class="ok">All other attempts and your own tests pass</li>
-              <li class="wait">Waiting for your review. Only your team can merge.</li>
+              <li class="wait">Waiting for your review</li>
             </ul>
           </div>
         </div>
         <ul class="finds">
-        <li><h4>An ordinary user can make someone an admin</h4><code>PUT /companies/&#123;id&#125;/users/&#123;id&#125;/role</code><p>Your rule: only an admin can give out the admin role. Happened twice, and the tested fix is in its own draft pull request.</p></li>
+        <li><h4>An ordinary user can make someone an admin</h4><code>PUT /companies/&#123;id&#125;/users/&#123;id&#125;/role</code><p>Your rule: only an admin can give out the admin role. The fix is in its own draft pull request.</p></li>
         </ul>
       </section>
 
@@ -210,10 +206,10 @@
       <section class="pile" id="pile-tried" aria-label="Tried, no leak seen">
         <p class="pile-lead">Each kind of person tried these pages and was refused, or saw only what your rules allow.</p>
         <ul class="finds">
-        <li><h4>Delete an invoice</h4><code>DELETE /invoices/&#123;id&#125;</code><p>4 people tried. Only the admin at company B could.</p></li>
-        <li><h4>Export a company&rsquo;s customers</h4><code>GET /companies/&#123;id&#125;/customers.csv</code><p>4 people tried. Both people at company B could, the other two were refused.</p></li>
-        <li><h4>Remove someone from a company</h4><code>DELETE /companies/&#123;id&#125;/users/&#123;id&#125;</code><p>4 people tried. Only the admin at company B could.</p></li>
-        <li><h4>And 29 more pages</h4><code>38 pages in total</code><p>The full list shows every page, every person and every answer.</p></li>
+        <li><h4>Delete an invoice</h4><code>DELETE /invoices/&#123;id&#125;</code><p>Only the admin at company B could.</p></li>
+        <li><h4>Export a company&rsquo;s customers</h4><code>GET /companies/&#123;id&#125;/customers.csv</code><p>Only the two people at company B could.</p></li>
+        <li><h4>Remove someone from a company</h4><code>DELETE /companies/&#123;id&#125;/users/&#123;id&#125;</code><p>Only the admin at company B could.</p></li>
+        <li><h4>And 29 more pages</h4><p>The full list shows every page, every person and every answer.</p></li>
         </ul>
       </section>
 
@@ -229,29 +225,27 @@
 
   <section id="control" class="block reveal">
     <div class="head">
-      <p class="label">05 · Your control</p>
       <h2>You decide what p.ause may do with your code.</h2>
-      <p>An administrator of the repository approves p.ause once, with four switches. Cancel whenever you like: checks stop and the stored code is deleted.</p>
+      <p>An administrator of the repository decides once. Cancel whenever you like: checks stop and the stored code is deleted.</p>
     </div>
     <ul class="switches">
-      <li class="on"><i aria-hidden="true"></i><h3>Read the code</h3><span>On</span><p>Only the repositories you pick, and only to read. Everything else needs this one.</p></li>
-      <li><i aria-hidden="true"></i><h3>Run it in a sealed copy</h3><span>Off until you agree</span><p>Made-up people, made-up data and no internet. The copy is thrown away after each check.</p></li>
-      <li><i aria-hidden="true"></i><h3>Use an outside AI model</h3><span>Off until you agree</span><p>Parts of the code go to one provider you know by name, with passwords and keys removed first.</p></li>
-      <li><i aria-hidden="true"></i><h3>Propose fixes on GitHub</h3><span>Off until you agree</span><p>Fixes open as draft pull requests. While this is off, you receive them as a file.</p></li>
+      <li class="on"><i aria-hidden="true"></i><h3>Read the code</h3><span>On</span><p>Only the repositories you pick.</p></li>
+      <li><i aria-hidden="true"></i><h3>Run it in a sealed copy</h3><span>Off</span><p>No internet, and the copy is thrown away after each check.</p></li>
+      <li><i aria-hidden="true"></i><h3>Use an outside AI model</h3><span>Off</span><p>Parts of the code go to one provider you know by name, with passwords and keys removed first.</p></li>
+      <li><i aria-hidden="true"></i><h3>Propose fixes on GitHub</h3><span>Off</span><p>While this is off, you receive fixes as a file.</p></li>
     </ul>
     <p class="note">Every approval, change and cancellation is recorded with a name and a time, and you can download the list.</p>
   </section>
 
   <section id="principles" class="block reveal">
     <div class="head">
-      <p class="label">06 · How we work</p>
       <h2>What you can count on.</h2>
     </div>
     <div class="principles">
     <div><h3>Confirmed means it happened</h3><p>Twice, the second time on a fresh copy, and against a rule you agreed to or one your app already follows elsewhere.</p></div>
-    <div><h3>AI suggests, rules decide</h3><p>A model may propose a rule, an attempt or a fix. Plain code gives the verdict, and no model can mark a leak as confirmed.</p></div>
+    <div><h3>AI suggests, rules decide</h3><p>A model may propose a rule, an attempt or a fix. Plain code gives the verdict.</p></div>
     <div><h3>We show our work</h3><p>We never call an app &ldquo;secure&rdquo;. Each report lists what was tried, how, and what was left out.</p></div>
-    <div><h3>People decide</h3><p>Only the repositories you choose, and nothing merges without your team.</p></div>
+    <div><h3>People decide</h3><p>Nothing merges without your team.</p></div>
     </div>
   </section>
 
