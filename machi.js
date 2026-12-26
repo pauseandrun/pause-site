@@ -404,159 +404,118 @@
     }
   }
 
-  /* ---------- the end: sleep well. The sun sets outside a bedroom window, the lamp goes off. It plays by itself ---------- */
-  const room = document.querySelector('.room');
-  if (room) {
-    const ctx = room.getContext('2d');
-    const H = 104, TOP = 9, SEA = 45, SILL = 55, HALF = 60; // the window reaches from -HALF to HALF, 0 is the middle of the picture
-    const EVENING = [
-      ['#7d7398', '#ae8299', '#dc9689', '#f1ad7c', '#f8c686', '#fbdea6'],
-      ['#3a3e68', '#5f5480', '#91688a', '#c48083', '#e39f7e', '#f1be8c'],
-      ['#171b36', '#1c2140', '#232949', '#2b3052', '#35395b', '#404264']
-    ];
-    const hex = (c) => [1, 3, 5].map((n) => parseInt(c.slice(n, n + 2), 16));
-    const blend = (a, b, k) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
-    const moment = ([a, b, c], k) => (k < 0.5 ? blend(a, b, k * 2) : blend(b, c, k * 2 - 1));
-    const noise = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-    const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
-    const boxes = (c, dx = 0) => (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(Math.round(x) + dx, Math.round(y), w, h); };
+  /* ---------- the end: code is written very fast, stops at a leak, and the cursor becomes a pause sign. It plays once, by itself ---------- */
+  const ending = document.querySelector('.ending');
+  if (ending) {
+    const ctx = ending.getContext('2d');
+    const CODE = `@app.get("/customers")
+def customers(user=Depends(current_user)):
+    return db.customers.of(user).all()
 
-    /* the view from the window */
-    const view = document.createElement('canvas');
-    view.width = HALF * 2; view.height = SILL - TOP;
-    const outside = (k) => {
-      const b = boxes(view.getContext('2d')), W = HALF * 2, deep = SEA - TOP, band = deep / 6;
-      const sky = EVENING[0].map((_, i) => moment(EVENING.map((s) => s[i]), k));
-      for (let y = 0; y < deep; y++) {
-        const n = Math.min(5, Math.floor(y / band)), near = y / band - n;
-        b(0, y, W, 1, sky[n]);
-        if (n < 5 && near > 0.6) for (let x = y % 2; x < W; x += 2) b(x, y, 1, 1, sky[n + 1]);
-      }
-      for (let i = 0; i < 46; i++) { // stars, one after the other
-        const born = 0.5 + noise(i + 3) * 0.45, y = Math.floor(noise(i + 60) * 30);
-        if (k > born) b(Math.floor(noise(i) * W), y, 1, 1, blend(sky[Math.min(5, Math.floor(y / band))], i % 5 ? '#9da2c8' : '#fff6dd', between(k, born, born + 0.12)));
-      }
-      if (k > 0.7) for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (Math.hypot(x, y) < 5.6 && Math.hypot(x - 3, y + 2) > 4.8) b(96 + x, 11 + y, 1, 1, blend(sky[1], '#fff0cf', between(k, 0.7, 0.9)));
-      const sun = moment(['#fff0c4', '#ffd193', '#ffb27a'], k), sy = 21 + k * 48;
-      for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) if (Math.hypot(x, y) < 7.6) b(66 + x, sy + y, 1, 1, sun);
-      const hill = moment(['#a9808f', '#6d5a7d', '#23284a'], k), sea = moment(['#c58d8a', '#6f6287', '#1f2646'], k), glint = moment(['#ffe3ad', '#f0b285', '#5a628a'], k);
-      for (let x = 0; x < 62; x++) { const t = Math.round(11 * Math.sin(((x + 18) / 80) * Math.PI) + Math.sin(x / 5)); if (t > 0) b(x, deep - t, 1, t, hill); }
-      b(0, deep, W, SILL - SEA, sea);
-      [[58, 1, 15], [55, 3, 8], [66, 3, 13], [60, 5, 14], [57, 7, 6], [70, 7, 7]].forEach(([x, y, w]) => b(x, deep + y, w, 1, glint));
-      const wall = moment(['#e6c9ac', '#8c7488', '#2c3050'], k), roof = moment(['#a8553f', '#6d4458', '#1c1f38'], k), near = moment(['#7d6474', '#4a4263', '#1a1e38'], k);
-      b(0, deep + 6, 52, 4, near); b(0, deep + 4, 34, 2, near);
-      [[18, 10, 12], [30, 8, 7]].forEach(([x, w, tall], i) => {
-        const y = deep + (i ? 7 : 5) - tall, pane = k > 0.35 + i * 0.15 ? '#ffdb85' : moment(['#8a7078', '#6b5a72', '#6b5a72'], k);
-        b(x, y, w, tall, wall); b(x - 1, y - 2, w + 2, 2, roof); b(x + 1, y - 3, w - 2, 1, roof);
-        b(x + 2, y + 2, 2, 2, pane); b(x + w - 4, y + 2, 2, 2, pane);
-      });
+@app.post("/invoices")
+def create(data: NewInvoice, user=Depends(current_user)):
+    invoice = Invoice(**data.dict(), owner=user.company)
+    db.add(invoice)
+    return invoice
+
+@app.get("/team")
+def team(user=Depends(current_user)):
+    return db.people.of(user).all()
+
+@app.patch("/profile")
+def profile(data: Profile, user=Depends(current_user)):
+    user.name = data.name
+    return db.save(user)
+
+@app.get("/reports/{quarter}")
+def report(quarter: str, user=Depends(current_user)):
+    require(user, "reports")
+    return build_report(user.company, quarter)
+
+@app.delete("/customers/{id}")
+def remove(id: int, user=Depends(current_user)):
+    require(user, "admin")
+    db.customers.of(user).delete(id)
+`.split('\n');
+    const LAST = ['', '@app.get("/invoices/{id}")', 'def invoice(id: int, user=Depends(current_user)):'];
+    const HEAD = '    return db.invoices.', LEAK = 'all()', FIX = 'of(user)', TAIL = '.one(id)', FULL = HEAD + LEAK + TAIL;
+    const RUN = CODE.length * 5 + 2; // lines written before it stops
+    const CURSOR = '#eba98a', FONT = 'px "JetBrains Mono", monospace';
+    const part = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
+    const soft = (k) => k * k * (3 - 2 * k);
+    const tone = (word) => (/^(def|return|str|int)$/.test(word) ? '#eba98a' : /^"/.test(word) ? '#a9c48d' : /^@/.test(word) ? '#e3c07a' : '#e2d6c1');
+    const known = new Map();
+    const words = (text) => { // a string or a decorator stays in one piece
+      if (!known.has(text)) known.set(text, text.split(/(\W)/).reduce((all, bit) => {
+        const end = all[all.length - 1];
+        if (end && ((end[0] === '"' && !(end.length > 1 && end.endsWith('"'))) || end === '@')) all[all.length - 1] += bit;
+        else if (bit) all.push(bit);
+        return all;
+      }, []));
+      return known.get(text);
     };
+    let near = null, began = 0;
 
-    let W = 0, seen = -1;
-    /* k: how far the evening is, lamp: 1 on, 0 off, down: lying down, f: a slow clock */
-    const scene = (f, k, lamp, down, awake) => {
-      const b = boxes(ctx, W / 2), L = -W / 2;
-      const c = (lit, dark) => blend(dark, lit, lamp);
-      const wall = c('#dcc3a0', '#2b2e4a'), glow = c('#e6cfa8', '#2b2e4a'), wood = c('#8a5f48', '#2a263a'), woodDark = c('#6f4a3a', '#211e31'), cream = c('#f4ead8', '#7f83a6');
-      b(L, 0, W, 84, wall);
-      if (lamp > 0) for (let y = 14; y < 84; y++) for (let x = -116; x < -50; x++) { // light of the lamp on the wall
-        const d = Math.hypot(x + 83, (y - 52) * 1.1);
-        if (d < 24 || (d < 31 && (x + y) % 2 === 0)) b(x, y, 1, 1, glow);
+    const draw = (s) => {
+      const w = ending.clientWidth, h = ending.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      if (ending.width !== Math.round(w * dpr) || ending.height !== Math.round(h * dpr)) { ending.width = Math.round(w * dpr); ending.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const small = w < 620, size = small ? 13 : 19, row = size * 1.65, left = small ? 16 : Math.max(32, w * 0.09), mid = h * (small ? 0.5 : 0.56);
+      ctx.fillStyle = '#2f2525'; ctx.fillRect(0, 0, w, h);
+      ctx.font = '500 ' + size + FONT; ctx.textBaseline = 'middle';
+      const one = ctx.measureText('m').width;
+      const short = (text) => (small ? text.replace('user=Depends(current_user)', 'user: Me') : text);
+      const lineAt = (n) => short(n >= RUN ? '' : n >= RUN - 3 ? LAST[n - RUN + 3] : CODE[((n % CODE.length) + CODE.length) % CODE.length]);
+      const say = (text, x, y, alpha, color) => {
+        let at = 0;
+        ctx.globalAlpha = alpha;
+        words(text).forEach((word) => { ctx.fillStyle = color || tone(word); ctx.fillText(word, x + at * one, y); at += word.length; });
+        ctx.globalAlpha = 1;
+      };
+
+      // the code above; once the sign stands, the lines beside the pointer become a little brighter
+      const p = part(s, 0.2, 4.6), written = RUN * (1 - (1 - p) ** 2.4), tip = Math.min(RUN, Math.floor(written));
+      const quiet = soft(part(s, 7.7, 9)), dim = 1 - quiet * 0.86;
+      for (let n = tip - Math.ceil(h / row); n <= tip && n < RUN; n++) {
+        const y = mid - ((p < 1 ? written : RUN) - n) * row;
+        if (y < -row || y > h + row) continue;
+        const lit = near ? 1 + 2.5 * quiet * Math.max(0, 1 - Math.abs(y - near.y) / 60) : 1, text = lineAt(n);
+        say(n === tip && p < 1 ? text.slice(0, Math.ceil(text.length * (written - tip))) : text, left, y, Math.min(1, dim * (n > RUN - 3 ? 1 : 0.62) * lit));
       }
-      b(L, 84, W, 20, c('#b98a64', '#332d44')); b(L, 82, W, 2, c('#f0e0c4', '#454866'));
-      for (let y = 88; y < H; y += 5) b(L, y, W, 1, c('#a87a57', '#2b263b'));
-      for (let x = L - (L % 34), i = 0; x < W / 2; x += 17, i++) b(x, 84 + (i % 4) * 5, 1, 4, c('#a87a57', '#2b263b'));
 
-      // the window
-      b(-HALF - 3, TOP - 3, HALF * 2 + 6, SILL - TOP + 6, cream);
-      ctx.drawImage(view, W / 2 - HALF, TOP);
-      [-21, 19].forEach((x) => b(x, TOP, 2, SILL - TOP, cream));
-      b(-HALF - 6, SILL + 2, HALF * 2 + 12, 3, cream); b(-HALF - 6, SILL + 5, HALF * 2 + 12, 1, c('#c9ac86', '#23253d'));
-      const cloth = c('#c98a6a', '#453a56'), fold = c('#b57757', '#3a3150');
-      b(-HALF - 12, TOP - 6, HALF * 2 + 24, 1, wood);
-      [-HALF - 10, HALF + 1].forEach((x) => { b(x, TOP - 5, 9, SILL - TOP + 12, cloth); [2, 5, 8].forEach((d) => b(x + d, TOP - 5, 1, SILL - TOP + 12, fold)); });
-      b(43, SILL - 3, 7, 5, c('#a8553f', '#4b3346')); [[42, -8, 2, 5], [45, -10, 2, 7], [48, -7, 2, 4], [40, -5, 2, 2], [50, -5, 2, 2]].forEach(([x, y, w, h]) => b(x, SILL + y, w, h, c('#5a7a4a', '#2c4048'))); // a plant
-
-      // the lamp on its table
-      b(-96, 68, 26, 3, wood); b(-94, 71, 2, 16, woodDark); b(-74, 71, 2, 16, woodDark); b(-94, 77, 22, 2, woodDark);
-      b(-87, 66, 8, 2, woodDark); b(-84, 56, 2, 10, woodDark);
-      b(-89, 46, 12, 4, c('#ffe9b0', '#4d4a68')); b(-91, 50, 16, 6, c('#ffe9b0', '#4d4a68')); b(-91, 55, 16, 1, c('#f1c877', '#403d5a'));
-      b(-76, 63, 4, 5, c('#4f6d7a', '#2e3a52')); b(-72, 64, 1, 3, c('#4f6d7a', '#2e3a52'));
-
-      // the bed
-      const breath = Math.sin(f / 9) > 0.2 ? 1 : 0;
-      b(-62, 56, 4, 34, wood); b(-62, 56, 4, 1, c('#a5755a', '#383249')); b(64, 68, 4, 22, wood);
-      b(-58, 80, 122, 6, woodDark); b(-58, 72, 122, 8, cream);
-      b(-57, 66, 20, 7, c('#fffaf0', '#9297ba')); b(-57, 72, 20, 1, c('#dccbaa', '#6c7096'));
-      const skin = c('#f0c9a8', '#8f7f94'), hair = c('#4a2f26', '#1f1a2b'), shirt = c('#4f6d7a', '#343f5c'), quilt = c('#c8553d', '#5b3a52'), quiltLit = c('#d97a60', '#77506a'), stitch = c('#a8412e', '#4a3048');
-      if (down < 0.5) { // reading, back against the pillow
-        b(-52, 58, 11, 15, shirt); b(-51, 47, 9, 11, skin); b(-52, 44, 10, 4, hair); b(-53, 46, 3, 9, hair); b(-44, 52, 1, 2, f % 40 < 2 ? skin : INK);
-        b(-43, 63, 9, 3, shirt); b(-35, 62, 3, 4, skin);
-        b(-34, 55, 2, 10, c('#e3b04b', '#5c4f5c')); b(-32, 55, 5, 10, cream); b(-32, 55, 1, 10, c('#e3b04b', '#5c4f5c'));
-        if (f % 60 < 4) b(-36, 54, 4, 9, cream); // a page turns
-      } else { // asleep
-        b(-52, 60, 11, 10, skin); b(-54, 58, 9, 5, hair); b(-55, 60, 4, 9, hair); b(-45, 65, 3, 1, INK); b(-42, 66, 2, 2, skin);
+      // the last line: written, stopped, corrected
+      const typed = Math.floor(part(s, 4.6, 5.3) * FULL.length), gone = Math.floor(part(s, 6.2, 6.5) * LEAK.length), fixed = gone === LEAK.length;
+      const word = fixed ? FIX.slice(0, Math.floor(part(s, 6.6, 7.2) * FIX.length)) : LEAK.slice(0, LEAK.length - gone);
+      let x = left + one * (p < 1 ? Math.ceil(lineAt(tip).length * (written - tip)) : typed);
+      const y = p < 1 ? mid - (written - tip) * row : mid;
+      if (p === 1 && typed < FULL.length) say(FULL.slice(0, typed), left, mid, 1);
+      else if (p === 1) {
+        if (s > 5.5) { ctx.globalAlpha = (fixed ? 0.55 : 0.75) * dim; ctx.fillStyle = fixed ? '#4c6b3c' : '#9c4330'; ctx.fillRect(0, mid - row / 2, w, row); ctx.globalAlpha = 1; }
+        say(HEAD, left, mid, dim); say(word, left + HEAD.length * one, mid, dim, s > 5.5 ? '#fff6e6' : ''); say(TAIL, left + (HEAD.length + word.length) * one, mid, dim);
+        if (s > 6) x = left + (HEAD.length + word.length) * one;
       }
-      const start = down < 0.5 ? -42 : -41, rise = (x) => (down < 0.5 ? (x < -14 ? 3 + Math.min(5, (x + 42) / 4) : x < 16 ? 8 : 6) : x < -20 ? 6 + breath : x < 14 ? 7 + breath : 6);
-      for (let x = start; x < 64; x++) {
-        const t = Math.round(x > 56 ? rise(x) - (x - 56) / 3 : rise(x));
-        b(x, 73 - t, 1, t + 9, quilt); b(x, 73 - t, 1, 1, quiltLit);
-        if ((x + 60) % 12 === 0) b(x, 75 - t, 1, t + 7, stitch);
-      }
-      b(start, 76, 64 - start, 1, stitch);
-      if (down >= 0.5) b(-41, 66 - breath, 5, 16 + breath, cream);
 
-      // the cat at the foot of the bed
-      const fur = c('#e2a15c', '#5e4c5a'), stripe = c('#b9743a', '#46384a'), y = 58 + (breath ? 0 : 1);
-      b(18, y + 2, 20, 7, fur); b(20, y, 15, 3, fur); [23, 27, 31].forEach((x) => b(x, y, 1, 4, stripe));
-      b(16, 65, 14, 2, stripe); // tail, wrapped around
-      const lift = awake ? 5 : 0;
-      b(34, y + 1 - lift, 9, 7, fur); b(34, y - 1 - lift, 2, 2, fur); b(41, y - 1 - lift, 2, 2, fur);
-      if (awake) { b(36, y + 3 - lift, 1, 2, INK); b(40, y + 3 - lift, 1, 2, INK); } else { b(36, y + 4, 2, 1, INK); b(39, y + 4, 2, 1, INK); }
-
-      b(-44, 92, 84, 7, c('#e3cfa8', '#474866')); b(-41, 94, 78, 3, c('#c98a6a', '#574a66')); // a rug
-      b(-20, 89, 6, 3, c('#5a3e36', '#262238')); b(-12, 89, 6, 3, c('#5a3e36', '#262238')); // slippers
-
-      // the laptop is closed for today
-      if (W < 200) return;
-      b(88, 64, 50, 3, wood); b(91, 67, 3, 22, woodDark); b(132, 67, 3, 22, woodDark);
-      b(100, 62, 22, 2, c('#8d8f96', '#4a4e6c')); b(100, 61, 22, 1, c('#b6b8bd', '#6a6f92'));
-      b(127, 58, 5, 6, c('#a8553f', '#4b3346')); b(132, 59, 1, 3, c('#a8553f', '#4b3346'));
-      b(98, 24, 28, 20, wood); b(100, 26, 24, 16, c('#f0e0c4', '#4f5270')); b(100, 35, 24, 7, c('#8ba07a', '#38465a')); b(114, 29, 5, 5, c('#e08a5a', '#6a5468')); // a picture
-      b(-138, 30, 30, 58, wood); // shelves
-      [32, 50, 68].forEach((sy, r) => {
-        b(-136, sy, 26, 16, woodDark);
-        for (let x = -135, i = r * 7; x < -113; i++) { const w = 2 + Math.floor(noise(i) * 2.4), t = 9 + Math.floor(noise(i + 40) * 5); if (noise(i + 80) > 0.18) b(x, sy + 16 - t, w, t, c(['#c8743f', '#4f6d7a', '#e3b04b', '#8b9a6b', '#e6d3b3'][i % 5], ['#4d3b50', '#303a55', '#5b5262', '#3a4a56', '#5e6080'][i % 5])); x += w + 1; }
-      });
+      // the cursor, then two of them
+      const grow = soft(part(s, 7.9, 9.3)), tall = row * 0.86 + (h * 0.6 - row * 0.86) * grow, wide = one * 0.3 + (h * 0.17 - one * 0.3) * grow, gap = h * 0.17 * grow;
+      const cx = x + (w / 2 - x) * grow, cy = y + (h / 2 - y) * grow;
+      ctx.globalAlpha = s < 4.6 || (s > 6.1 && s < 9.3) ? 1 : s < 9.3 ? (s * 2.2 % 1 < 0.6 ? 1 : 0.1) : 0.95 + 0.05 * Math.cos((s - 9.3) * 1.7);
+      ctx.fillStyle = CURSOR;
+      if (grow > 0) { ctx.fillRect(cx - gap / 2 - wide, cy - tall / 2, wide, tall); ctx.fillRect(cx + gap / 2, cy - tall / 2, wide, tall); }
+      else ctx.fillRect(cx - wide / 2, cy - tall / 2, wide, tall);
+      ctx.globalAlpha = 1;
     };
-
-    let began = 0, last = -1, lamp = 1, hover = false;
-    const draw = (f, age) => {
-      const w = room.clientWidth < 620 ? 184 : 288;
-      if (W !== w) { W = room.width = w; room.height = H; }
-      const k = Math.round(between(age, 1, 11) * 60) / 60;
-      if (k !== seen) { outside(k); seen = k; }
-      const asleep = age > 9.5;
-      const to = asleep && !hover ? 0 : 1;
-      lamp += Math.max(-0.2, Math.min(0.2, to - lamp));
-      if (Math.abs(to - lamp) < 0.01) lamp = to;
-      if (reduce) lamp = 0;
-      scene(f, k, lamp, asleep ? 1 : 0, hover);
-    };
-    room.addEventListener('pointerenter', () => { hover = true; });
-    room.addEventListener('pointerleave', () => { hover = false; });
-    const view2 = loop(room, (t) => {
-      if (reduce) { draw(0, 99); return; }
-      const f = Math.floor(t / 90);
-      if (f === last) return;
-      if (!began && last >= 0) { // the evening starts once most of the picture is on the screen
-        const box = room.getBoundingClientRect();
-        if (box.top + box.height * 0.6 < innerHeight) began = t;
+    ending.addEventListener('pointermove', (e) => { near = { y: e.clientY - ending.getBoundingClientRect().top }; });
+    ending.addEventListener('pointerleave', () => { near = null; });
+    const view2 = loop(ending, (t) => {
+      if (reduce) { draw(12); return; }
+      if (!began) { // it starts once most of the picture is on the screen
+        const box = ending.getBoundingClientRect();
+        if (box.top + box.height * 0.55 < innerHeight) began = t;
       }
-      last = f;
-      draw(f, began ? (t - began) / 1000 : 0);
+      draw(began ? (t - began) / 1000 : 0);
     });
-    addEventListener('resize', () => { last = -1; view2.redraw(); });
+    addEventListener('resize', view2.redraw);
+    document.fonts.load('500 19' + FONT).then(view2.redraw, () => {});
   }
 
   /* ---------- p.ause at work: it goes through an example app page by page, as the page scrolls ---------- */
