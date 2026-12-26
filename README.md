@@ -7,7 +7,7 @@ Landing page for p.ause at https://pauseand.run, served by GitHub Pages from the
 - "p.ause at work" (`.scan`): `machi.js` goes through an invented app page by page as the visitor scrolls. The map copies the report of the client service: one square per page, grouped by area, with the same four results. The counts in `index.html` must match `AREAS` and `FOUND` (38 pages).
 - The invoice example (`.tries`) is in `index.html` with its answers. `machi.js` draws the people and gives the answers one by one as the section scrolls into view.
 - The switches (`.switches`): `machi.js` draws a room for each (`ROOMS`) and writes the line under each one (`says`). The rules follow the product design: everything needs reading, and nothing is confirmed or fixed without the sealed copy.
-- The last scene (`.drive`): two people drive along the coast. Scrolling moves the evening from sunset to night (`EVENING` holds the three sets of colours).
+- The last scene (`.room`): someone reads in bed while the sun sets, then the lamp goes off. It plays by itself and does not follow the scroll. Pointing at it turns the lamp on again.
 - `fonts/`: self-hosted Inter and JetBrains Mono (latin subset, SIL Open Font License; licence texts alongside). No third-party requests.
 - `og.png`: link-preview image (1200x630), a still of the daytime street scene.
 - `404.html`: not-found page. Uses absolute paths because GitHub Pages serves it at any missing URL.
