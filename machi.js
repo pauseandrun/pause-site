@@ -572,8 +572,7 @@
       [13, 'Delete a customer as a colleague', 'Refused'],
       [17, 'Make yourself an admin', 'It worked. That is a leak.'],
       [28, 'Send a payment notice as the bank', 'Not checked. It needs the bank\u2019s signature.'],
-      [31, 'Open a report after leaving the company', 'Refused'],
-      [37, 'Download all reports as a visitor', 'Refused']
+      [31, 'Open a report after leaving the company', 'Refused']
     ];
     const COLOR = { hot: '#b5523a', warm: '#dba33a', cool: '#9db582', none: '#ede1cb', '': '#dccbac' };
     const LINES = [[[4, 6], [6, 4], [8, 6], [10, 3]], [[4, 2], [4, 2, 7], [7, 6], [9, 6]], [[4, 6], [5, 6], [8, 2], [8, 2, 7]], [[4, 4], [7, 6], [8, 6], [9, 6]]];
@@ -619,22 +618,22 @@
       scan.querySelector('.screen').prepend(attempt);
       scan.classList.add('live');
       const stage = scan.parentNode, track = stage.parentNode, head = scan.previousElementSibling;
-      let last = '';
+      let last = -1;
       scenes.push(() => {
         /* the heading stays with the figure if both fit, otherwise the figure is held alone */
         const both = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) + scan.offsetHeight < innerHeight - 80;
         (both ? stage : track).classList.remove('pinned');
         const k = both ? pin(track, stage) : pin(stage, scan);
         const at = k === null ? (innerHeight * 0.55 - scan.getBoundingClientRect().top) / (innerHeight * 0.75) : k;
-        const done = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length))), end = at > 0.84;
-        if (last === done + '/' + end) return;
-        last = done + '/' + end;
-        scan.classList.toggle('fixed', end);
+        const done = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length)));
+        scan.classList.toggle('fixed', at > 0.84);
+        if (done === last) return;
+        last = done;
         show(done);
-        pages.forEach(({ canvas }, i) => canvas.classList.toggle('now', !end && i === Math.max(0, done - 1))); // where p.ause is now
         const [page, text, result] = TRIES.filter(([first]) => first < Math.max(1, done)).pop();
         what.textContent = text;
-        tile(view, page, done ? FOUND[page] || 'cool' : ''); // the page, up close
+        tile(view, page, done ? FOUND[page] || 'cool' : ''); // the same page, up close
+        pages.forEach(({ canvas }, i) => canvas.classList.toggle('now', i === page && done < pages.length));
         answer.textContent = done ? result : '';
         answer.className = done ? FOUND[page] || 'cool' : '';
       });
