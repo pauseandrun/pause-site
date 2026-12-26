@@ -289,7 +289,7 @@
   };
   const track = document.querySelector('.gate-track');
   if (track) {
-    const gate = track.querySelector('.gate'), caption = gate.querySelector('figcaption p');
+    const gate = track.querySelector('.gate');
     const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), code: li.querySelector('.out code'), state: '' }));
     const to = (row, state) => {
       if (row.state === state) return;
@@ -312,8 +312,6 @@
           const shut = k === null ? y < 0.4 : k > 0.2 + i * 0.13;
           to(row, shut ? 'shut' : y < 0.82 ? 'open' : 'idle');
         });
-        const text = rows[0].state === 'shut' ? 'p.ause finds the missing check.\nYou approve the fix.' : 'Your app never checks who is asking.';
-        if (caption.textContent !== text) caption.textContent = text;
       });
     }
   }
@@ -346,8 +344,9 @@
     const people = [...tries.querySelectorAll('[data-who]')].map((canvas) => ({ canvas, who: canvas.dataset.who, li: canvas.parentNode, tried: null }));
     const draw = ({ canvas, who, tried }) => {
       const g = makeGrid(32, 36), p = painter(g), me = at(p, 8, 9);
-      floor(p, 32, FLOOR[who]);
-      p.rect(9, 32, 15, 2, FLOOR[who][1]);
+      const ground = tried && who === 'customer' ? ['#dd8a74', '#cd7460'] : FLOOR[who]; // the leak colours the floor
+      floor(p, 32, ground);
+      p.rect(9, 32, 15, 2, ground[1]);
       PEOPLE[who](me, 1);
       if (who === 'member' || who === 'admin') { // a key, held up
         me.rect(1, 6, 1, 5, SLEEVE[who]); me.rect(0, 2, 2, 2, SKIN); me.rect(1, 4, 1, 2, SLEEVE[who]);
@@ -375,14 +374,10 @@
     };
     if (reduce) people.forEach((person) => update(person, true));
     else {
-      const say = tries.querySelector('figcaption p'), end = say.textContent;
-      const texts = ['It belongs to company B, so only the two people from company B have a key.', 'p.ause tries to open it as each of them.', end.slice(end.indexOf('The user'))];
       tries.classList.add('live');
       scenes.push(() => {
         const y = people[0].li.getBoundingClientRect().bottom / innerHeight;
-        people.forEach((person, i) => update(person, y < 0.95 - i * 0.06));
-        const text = texts[y < 0.74 ? 2 : y < 0.95 ? 1 : 0];
-        if (say.textContent !== text) say.textContent = text;
+        people.forEach((person, i) => update(person, y < 0.95 - [0, 3.5, 1, 2][i] * 0.06)); // the leak comes last
       });
     }
   }

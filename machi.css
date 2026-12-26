@@ -125,13 +125,14 @@ html:not(.js) :is(.tries, .switches, .drive) canvas { display: none; }
 .tries { margin-top: clamp(48px, 6vw, 72px); padding: clamp(18px, 3vw, 32px); background: var(--panel); border-top: 2px solid var(--ink); }
 .tries figcaption { display: grid; gap: 8px; }
 .tries figcaption h3 { font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
-.tries figcaption p { min-height: 3.2em; max-width: 62ch; font-size: 17px; color: var(--soft); text-wrap: pretty; }
+.tries figcaption p { max-width: 62ch; font-size: 17px; color: var(--soft); text-wrap: pretty; }
 .tries ul { list-style: none; margin-top: 20px; padding: 0; display: grid; grid-template-columns: 68fr repeat(4, 32fr); gap: 6px; }
 .tries li { display: grid; justify-items: center; align-content: start; text-align: center; font-size: 16px; font-weight: 500; line-height: 1.35; }
 .tries canvas { width: 100%; height: auto; margin-bottom: 12px; aspect-ratio: 32 / 36; }
 .tries .thing canvas { aspect-ratio: 68 / 36; }
 .tries small { font-size: 14px; font-weight: 400; color: var(--soft); }
-.tries b { margin-top: 14px; background: var(--ok); }
+.tries b { margin-top: 14px; background: var(--ok); text-wrap: balance; }
+@media (max-width: 860px) { .tries b { padding: 6px 9px; font-size: 14px; } }
 .tries .no { background: var(--muted); }
 .tries .leak { background: var(--hot); }
 .live b { transition: opacity .25s, transform .3s var(--ease); }
@@ -140,9 +141,10 @@ html:not(.js) :is(.tries, .switches, .drive) canvas { display: none; }
   .tries ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 4px; }
   .tries .thing { grid-column: 1 / -1; }
   .tries .thing canvas { width: 52%; }
-  .tries figcaption p { min-height: 6.4em; font-size: 16px; }
+  .tries figcaption p { font-size: 16px; }
   .tries li { font-size: 14px; } .tries small { font-size: 12px; }
   .tries b { padding: 5px 7px; font-size: 13px; }
+  @media (max-width: 360px) { .tries b { padding: 5px; font-size: 12px; } }
 }
 
 /* p.ause at work: a map of the app on the left, what it is trying on the right */
@@ -211,7 +213,7 @@ html:not(.js) :is(.tries, .switches, .drive) canvas { display: none; }
 .gate ul { list-style: none; margin: 0; padding: 0; }
 .gate figcaption, .gate li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, .5fr) 160px minmax(48px, .5fr) minmax(0, 1fr); align-items: center; }
 .gate figcaption { align-items: end; margin-bottom: 14px; }
-.gate figcaption p { grid-column: 1 / 3; max-width: 17em; min-height: 2.5em; padding-right: 24px; font-size: clamp(19px, 2vw, 24px); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; white-space: pre-line; }
+.gate figcaption p { grid-column: 1 / 3; max-width: 17em; padding-right: 24px; font-size: clamp(19px, 2vw, 24px); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
 .gate figcaption span { grid-column: 3; text-align: center; font-size: 15px; font-weight: 500; }
 .gate li > * { transition: opacity .2s; }
 .gate canvas { align-self: stretch; width: 100%; height: 100%; aspect-ratio: 40 / 22; object-fit: contain; background: var(--ink); }
@@ -252,7 +254,6 @@ html:not(.js) :is(.tries, .switches, .drive) canvas { display: none; }
   .gate .a p { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; }
 }
 @media (max-width: 400px) { .gate figcaption p { font-size: 17px; } }
-@media (max-width: 350px) { .gate figcaption p { min-height: 3.75em; } }
 
 /* reveal on scroll */
 .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }

@@ -91,7 +91,7 @@
     </div>
     <div class="gate-track">
       <figure class="gate">
-        <figcaption><p>The same four requests, without the check and with it.</p><span>Your app</span></figcaption>
+        <figcaption><p>p.ause finds the missing check.<br>You approve the fix.</p><span>Your app</span></figcaption>
         <ul>
           <li>
             <p class="q"><small>Customer at company A</small>Show me company B&rsquo;s invoice.</p>
@@ -141,12 +141,12 @@
     <figure class="tries">
       <figcaption>
         <h3>Who should be able to open invoice 42?</h3>
-        <p>It belongs to company B, so only the two people from company B have a key. The user at company A got in without a key. That is a leak, and p.ause looks for them on every page.</p>
+        <p>It belongs to company B, so only its two people have a key.</p>
       </figcaption>
       <ul>
         <li class="thing"><canvas data-thing="invoice" width="68" height="36" aria-hidden="true"></canvas>Invoice 42<small>company B</small></li>
         <li><canvas data-who="visitor" width="32" height="36" aria-hidden="true"></canvas>Visitor<small>not signed in</small><b class="no">Refused</b></li>
-        <li><canvas data-who="customer" width="32" height="36" aria-hidden="true"></canvas>User<small>company A</small><b class="leak">Got in</b></li>
+        <li><canvas data-who="customer" width="32" height="36" aria-hidden="true"></canvas>User<small>company A</small><b class="leak">No key, got in</b></li>
         <li><canvas data-who="member" width="32" height="36" aria-hidden="true"></canvas>User<small>company B</small><b class="yes">Allowed</b></li>
         <li><canvas data-who="admin" width="32" height="36" aria-hidden="true"></canvas>Admin<small>company B</small><b class="yes">Allowed</b></li>
       </ul>
