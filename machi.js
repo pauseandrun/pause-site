@@ -387,105 +387,165 @@
     }
   }
 
-  /* ---------- what you can count on: a van takes the fix past four stops, as the page scrolls ---------- */
-  /* One street, 192 pixels long, cut into four canvases so it can wrap on small screens. */
-  const trip = [...document.querySelectorAll('.trip canvas')];
-  if (trip.length === 4) {
-    const P = PHASES[phaseFor(new Date().getHours())], dark = P.stars;
-    const GATE = 170; // where the barrier crosses the road
-    const street = (p) => {
-      for (let y = 0; y < 28; y++) p.rect(0, y, 192, 1, P.sky[Math.min(4, Math.floor(y / 6))]);
-      if (dark) for (let i = 0; i < 34; i++) p.set((i * 37 + 5) % 192, (i * 11 + 2) % 18, i % 5 ? '#8d8fb0' : '#e9e4d2');
-      for (let x = 0; x < 192; x++) {
-        const far = Math.round(20 + 3 * Math.sin(x / 13) + 2 * Math.sin(x / 6 + 1)), near = Math.round(25 + 1.5 * Math.sin(x / 8 + 2));
-        p.rect(x, far, 1, 28 - far, P.far); p.rect(x, near, 1, 28 - near, P.near);
+  /* ---------- the end: a drive along the coast, from sunset into night as the page scrolls ---------- */
+  const drive = document.querySelector('.drive');
+  if (drive) {
+    const canvas = drive.querySelector('canvas'), ctx = canvas.getContext('2d');
+    const H = 108, SEA = 62, ROAD = 82;
+    let W = 288;
+    /* three moments of the evening; everything in between is mixed */
+    const EVENING = {
+      sky: [['#7d7398', '#ae8299', '#dc9689', '#f1ad7c', '#f8c686', '#fbdea6'], ['#3a3e68', '#5f5480', '#91688a', '#c48083', '#e39f7e', '#f1be8c'], ['#171b36', '#1c2140', '#232949', '#2b3052', '#35395b', '#404264']],
+      sun: ['#fff0c4', '#ffd193', '#ffb27a'], halo: ['#fbd79c', '#eeab7f', '#404264'],
+      far: ['#a9808f', '#6d5a7d', '#23284a'], sea: ['#c58d8a', '#6f6287', '#1f2646'], glint: ['#ffe3ad', '#f0b285', '#5a628a'],
+      hill: ['#7d6474', '#4a4263', '#1a1e38'], wall: ['#e6c9ac', '#8c7488', '#2c3050'], roof: ['#a8553f', '#6d4458', '#23243f'], pane: ['#8a7078', '#f6cd84', '#ffe08a'],
+      verge: ['#93805f', '#5b5262', '#23263f'], rail: ['#efe0c4', '#a898a4', '#5a5f80'], road: ['#6c6164', '#48435a', '#22243a'], line: ['#eccb78', '#c9a877', '#a39263'],
+      bark: ['#5a3e36', '#3f3145', '#181a30'], leaf: ['#eba9b8', '#a87592', '#4f4467'], light: ['#fbd3da', '#c78ea6', '#675a7e'], grass: ['#6d6a48', '#413f4e', '#15182c']
+    };
+    const hex = (c) => [1, 3, 5].map((n) => parseInt(c.slice(n, n + 2), 16));
+    const blend = (a, b, k) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+    const moment = ([a, b, c], k) => (k < 0.5 ? blend(a, b, k * 2) : blend(b, c, k * 2 - 1));
+    const noise = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+    const box = (c) => (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), w, h); };
+
+    /* what only changes with the light is drawn once per step of the evening */
+    let C = null, back = null, tree = null, dark = -1;
+    const light = (k) => {
+      dark = k;
+      C = Object.fromEntries(Object.entries(EVENING).filter(([name]) => name !== 'sky').map(([name, set]) => [name, moment(set, k)]));
+      const sky = EVENING.sky[0].map((_, i) => moment(EVENING.sky.map((s) => s[i]), k));
+      back = document.createElement('canvas'); back.width = W; back.height = SEA;
+      const b = box(back.getContext('2d'));
+      const band = SEA / 6;
+      for (let y = 0; y < SEA; y++) {
+        const at = y / band, n = Math.min(5, Math.floor(at)), near = at - n;
+        b(0, y, W, 1, sky[n]);
+        if (n < 5 && near > 0.55) for (let x = y % 2; x < W; x += near > 0.8 ? 2 : 4) b(x, y, 1, 1, sky[n + 1]);
       }
-      p.rect(0, 28, 192, 6, P.walk);
-      for (let x = 0; x < 192; x += 6) p.rect(x, 28, 1, 6, P.seam);
-      p.rect(0, 34, 192, 1, P.curb); p.rect(0, 35, 192, 9, P.road);
-      for (let x = 2; x < 192; x += 12) p.rect(x, 39, 6, 1, P.line);
-    };
-    const tick = (p, x, y, c) => [[0, 1], [1, 2], [2, 1], [3, 0]].forEach(([i, j]) => p.set(x + i, y + j, c));
-    /* n: frames since the van arrived, 0 before that */
-    const STOPS = [
-      (p, n, f) => { // the robot has an idea, the rule board gives the verdict
-        bot(p, 3, 16, '#e0956f', '#b5523a', n ? f : 9);
-        p.rect(15, 5, 9, 9, '#fffaf0'); p.set(16, 14, '#fffaf0'); p.set(15, 15, '#fffaf0');
-        p.rect(18, 7, 3, 1, INK); p.rect(20, 8, 1, 1, INK); p.rect(19, 9, 1, 1, INK); p.rect(19, 11, 1, 1, INK);
-        p.rect(29, 26, 1, 6, '#5a3e36'); p.rect(41, 26, 1, 6, '#5a3e36');
-        p.rect(26, 7, 19, 19, INK); p.rect(27, 8, 17, 17, n > 6 ? OK : '#5e4f4a');
-        if (n > 6) [[30, 16], [31, 17], [32, 18], [33, 19], [34, 18], [35, 17], [36, 16], [37, 15], [38, 14], [39, 13]].forEach(([x, y]) => p.rect(x, y - 1, 2, 3, '#f4ead8'));
-        else [12, 16, 20].forEach((y) => p.rect(30, y, 11, 1, '#8a7768'));
-      },
-      (p, n) => [[3, 1], [26, 14]].forEach(([x, from], i) => { // the same leak in two copies, one after the other
-        const lit = n > from;
-        p.rect(x, 12, 19, 20, '#dfe9e6'); p.rect(x, 12, 19, 1, INK); p.rect(x, 12, 1, 20, INK); p.rect(x + 18, 12, 1, 20, INK); p.rect(x, 31, 19, 1, INK);
-        p.rect(x + 7, 4, 5, 8, INK);
-        if (i) { p.rect(x + 8, 5, 3, 1, '#f4ead8'); p.set(x + 10, 6, '#f4ead8'); p.rect(x + 8, 7, 3, 1, '#f4ead8'); p.set(x + 8, 8, '#f4ead8'); p.rect(x + 8, 9, 3, 1, '#f4ead8'); }
-        else { p.rect(x + 9, 5, 1, 5, '#f4ead8'); p.set(x + 8, 6, '#f4ead8'); p.rect(x + 8, 9, 3, 1, '#f4ead8'); }
-        p.rect(x + 4, 16, 11, 15, INK);
-        [18, 22, 26].forEach((y, k) => { p.rect(x + 6, y, 7, 2, lit && k === 1 ? '#e0785e' : '#5e4f4a'); p.set(x + 12, y, lit && k === 1 ? '#fffaf0' : '#8fd0a6'); });
-        if (lit) { p.rect(x + 13, 22, 5, 2, '#e0785e'); p.rect(x + 18, 22, 3, 2, '#e0785e'); }
-      }),
-      (p, n) => { // a report with ticks, and two lines left open
-        p.rect(11, 26, 2, 6, '#5a3e36'); p.rect(35, 26, 2, 6, '#5a3e36');
-        p.rect(5, 2, 38, 25, INK); p.rect(6, 3, 36, 23, '#fffaf0');
-        [14, 18, 11, 16, 13].forEach((w, i) => {
-          const y = 5 + i * 4, open = i === 2 || i === 4;
-          p.rect(17, y + 1, w, 2, open ? '#d9c9ac' : '#a8987e');
-          if (open) { p.rect(9, y, 4, 4, B); p.rect(10, y + 1, 2, 2, '#fffaf0'); } else if (n > 2 + i * 3) { tick(p, 9, y, OK); tick(p, 9, y + 1, OK); }
-        });
-      },
-      (p, n, f) => { // your team lifts the barrier
-        p.rect(34, 13, 13, 19, '#ead9b8'); p.rect(33, 11, 15, 2, '#a8553f'); p.rect(35, 9, 11, 2, '#a8553f'); p.rect(37, 7, 7, 2, '#a8553f');
-        p.rect(36, 16, 4, 4, dark || n > 26 ? '#ffe08a' : '#8fb3c2'); p.rect(42, 16, 3, 4, dark || n > 26 ? '#ffe08a' : '#8fb3c2'); p.rect(38, 24, 5, 8, '#7a5440');
-        const me = at(p, 4, 9);
-        PEOPLE.member(me, f);
-        if (n > 12) { me.rect(1, 5, 1, 6, SLEEVE.member); me.rect(0, 3, 2, 2, SKIN); }
-        p.rect(25, 24, 3, 9, INK);
-        const up = Math.max(0, Math.min(1, (n - 14) / 8));
-        const top = Math.round(27 - up * 23), len = 17;
-        for (let y = 0; y < len; y++) p.rect(26, top + y, 2, 1, Math.floor(y / 3) % 2 ? '#fffaf0' : '#b5523a');
+      for (let i = 0; i < W / 3; i++) { // stars, one after the other
+        const born = 0.45 + noise(i + 3) * 0.5, y = Math.floor(noise(i + 60) * 48);
+        if (k > born) b(noise(i) * W, y, 1, 1, blend(sky[Math.min(5, Math.floor(y / band))], i % 6 ? '#9da2c8' : '#fff6dd', Math.min(1, (k - born) * 5)));
       }
-    ];
-    const van = (street, x, f) => {
-      const p = at(street, x, 33);
-      p.rect(0, 0, 13, 9, '#f4ead8'); p.rect(0, 0, 13, 1, '#fffaf0'); p.rect(0, 7, 19, 2, '#a8553f');
-      p.rect(13, 2, 5, 5, '#f4ead8'); p.rect(14, 3, 3, 2, '#8fb3c2'); p.rect(18, 5, 1, 2, dark ? '#ffe08a' : '#f4ead8');
-      tick(p, 5, 2, OK); tick(p, 5, 3, OK);
-      [2, 13].forEach((w) => { p.rect(w, 8, 4, 3, INK); p.set(w + 1 + (f % 2), 9, '#a8987e'); });
-      if (dark) for (let i = 0; i < 8; i++) p.set(20 + i, 7 + (i % 3), '#8a7d5a');
+      if (k > 0.6) { // a thin moon
+        const glow = Math.min(1, (k - 0.6) * 4), mx = Math.round(W * 0.16), my = 17;
+        for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (Math.hypot(x, y) < 6.6 && Math.hypot(x - 3.5, y + 2) > 5.6) b(mx + x, my + y, 1, 1, blend(sky[1], '#fff0cf', glow));
+      }
+      const sx = Math.round(W * 0.7), sy = Math.round(38 + k * 62);
+      for (let y = -20; y <= 20; y++) for (let x = -20; x <= 20; x++) {
+        const d = Math.hypot(x, y);
+        if (d < 14.5) b(sx + x, sy + y, 1, 1, C.sun);
+        else if (d < 19 && (x + y) % 2 === 0 && k < 0.6) b(sx + x, sy + y, 1, 1, C.halo);
+      }
+      tree = document.createElement('canvas'); tree.width = 44; tree.height = 46;
+      const t = box(tree.getContext('2d'));
+      t(20, 24, 4, 22, C.bark); t(15, 27, 6, 2, C.bark); t(24, 25, 6, 2, C.bark);
+      const puffs = [[22, 14, 12], [11, 19, 9], [33, 18, 9], [17, 9, 8], [29, 9, 8]];
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 44; x++) {
+        const puff = puffs.find(([px, py, r]) => Math.hypot(x - px, (y - py) * 1.15) < r);
+        if (puff) t(x, y, 1, 1, (x * 7 + y * 13) % 11 < 3 && y < puff[1] + 4 ? C.light : C.leaf);
+      }
     };
-    const world = makeGrid(192, 44);
-    street(painter(world));
-    const since = [0, 0, 0, 0];
-    let x = -20, goal = -20, step = 0;
-    const draw = (f) => {
-      const g = world.map((row) => row.slice()), p = painter(g);
-      STOPS.forEach((stop, i) => stop(at(p, i * 48, 0), since[i], f));
-      van(p, x, x === goal ? 0 : step);
-      trip.forEach((c, i) => paint(c.getContext('2d'), g.map((row) => row.slice(i * 48, i * 48 + 48))));
-    };
-    if (reduce) { x = goal = GATE - 22; since.fill(40); since[3] = 1; draw(1); }
-    else {
-      const list = document.querySelector('.trip');
-      scenes.push(() => {
-        const box = list.getBoundingClientRect();
-        const k = (innerHeight * 0.95 - box.top - trip[0].offsetHeight * 0.6) / (innerHeight * 0.5);
-        goal = Math.round(-20 + Math.max(0, Math.min(1, k)) * 192);
+
+    const car = (b, x, y, f, k) => {
+      const c = (color) => blend(color, '#1b2040', k * 0.42);
+      const body = c('#c8553d'), deep = c('#9c3f2f'), shine = c('#e58a6d'), cream = c('#f4ead8'), ink = c('#2c2224'), skin = c('#f0c9a8');
+      b(x + 2, y + 27, 64, 2, blend(C.road, '#000000', 0.35)); // shadow
+      // two people, wind in the hair and the scarf
+      const wind = Math.floor(f / 3) % 3;
+      [[20, '#4f6d7a', '#2f2622'], [31, '#7d8a6a', '#6b3f2e']].forEach(([px, shirt, hair], i) => {
+        b(x + px - 1, y + 4, 10, 8, c(shirt));
+        b(x + px + 1, y - 4, 7, 8, skin); b(x + px, y - 6, 8, 3, c(hair)); b(x + px, y - 4, 2, 5, c(hair));
+        b(x + px + 6, y - 1, 1, 2, ink);
+        if (i) { b(x + px - 3 - wind, y - 5, 3 + wind, 2, c(hair)); b(x + px - 2 - ((wind + 1) % 3), y - 3, 2 + ((wind + 1) % 3), 2, c(hair)); }
+        else { b(x + px - 1, y + 3, 9, 2, c('#d9a441')); b(x + px - 5 - wind, y + 3 - (wind % 2), 5 + wind, 2, c('#d9a441')); }
       });
-      let last = -1;
-      loop(list, (t) => {
-        const f = Math.floor(t / 40);
-        if (f === last) return;
-        last = f;
-        const shut = since[3] < 24, to = shut ? Math.min(goal, GATE - 22) : goal;
-        if (x !== to) { x += Math.sign(to - x) * Math.min(2, Math.abs(to - x)); step += 1; }
-        STOPS.forEach((stop, i) => { const here = x >= (i < 3 ? i * 48 + 8 : GATE - 22); since[i] = here ? Math.min(60, since[i] + 0.5) : x < i * 48 - 12 ? 0 : since[i]; });
-        draw(Math.floor(f / 3));
+      b(x + 38, y + 7, 5, 2, skin); b(x + 42, y + 4, 2, 7, ink); // hands on the wheel
+      b(x + 46, y + 0, 2, 3, cream); b(x + 47, y + 3, 2, 3, cream); b(x + 48, y + 6, 2, 4, cream); // windscreen
+      b(x + 15, y + 7, 4, 5, deep); // seat
+      b(x + 3, y + 10, 62, 13, body); b(x + 1, y + 12, 66, 9, body); b(x + 48, y + 9, 15, 1, body); b(x + 5, y + 9, 11, 1, body);
+      b(x + 3, y + 10, 13, 1, shine); b(x + 48, y + 10, 16, 1, shine); b(x + 16, y + 11, 32, 1, deep);
+      b(x + 2, y + 17, 64, 1, cream); b(x + 1, y + 21, 66, 2, deep);
+      b(x + 19, y + 12, 1, 9, deep); b(x + 42, y + 12, 1, 9, deep); b(x + 37, y + 14, 4, 1, cream); // door
+      b(x + 0, y + 13, 2, 3, k > 0.35 ? '#ff7a5c' : c('#a83a2c')); b(x + 65, y + 13, 3, 3, k > 0.35 ? '#fff0b8' : cream);
+      [14, 53].forEach((wx) => {
+        for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) {
+          const d = Math.hypot(i, j);
+          if (d < 7.3) b(x + wx + i, y + 21 + j, 1, 1, d > 3.6 ? ink : cream);
+        }
+        const [i, j] = [[0, -2], [2, 0], [0, 2], [-2, 0]][Math.floor(f / 2) % 4];
+        b(x + wx + i, y + 21 + j, 1, 1, ink); b(x + wx - i, y + 21 - j, 1, 1, ink);
+      });
+      if (k > 0.35) { // headlights
+        const glow = blend(C.road, '#ffe9a8', Math.min(0.55, (k - 0.35) * 1.6));
+        for (let i = 0; i < 70; i++) for (let j = 0; j < 3 + i / 7; j++) if (i < 34 ? (i + j) % 2 === 0 : i % 2 === 0 && j % 2 === 0) b(x + 69 + i, y + 16 + j + i / 12, 1, 1, y + 16 + j + i / 12 < ROAD ? blend(C.verge, '#ffe9a8', 0.25) : glow);
+      }
+    };
+
+    const scene = (f, k) => {
+      const b = box(ctx), far = f * 0.05, near = f * 0.2, side = f * 1.4;
+      ctx.drawImage(back, 0, 0);
+      b(0, SEA, W, 18, C.sea);
+      const sx = W * 0.7;
+      for (let i = 0; i < 26; i++) { // the sun on the water
+        const y = SEA + 1 + (i % 9) * 2, w = 3 + Math.floor(noise(i) * (14 - (i % 9))), drift = Math.sin(f / 14 + i * 2) * 3;
+        b(sx - w / 2 + (noise(i + 9) - 0.5) * 22 + drift, y, w, 1, C.glint);
+      }
+      for (let x = 0; x < W; x++) {
+        const u = x + far, top = 57 - 9 * Math.max(0, Math.sin(u / 47)) - 4 * Math.max(0, Math.sin(u / 19 + 1));
+        b(x, top, 1, SEA - Math.round(top), C.far);
+      }
+      for (let x = 0; x < W; x++) { // a headland with a small town
+        const u = (x + near) % 520, top = 78 - 22 * Math.max(0, Math.sin((u / 520) * Math.PI * 2)) - Math.sin(u / 9);
+        if (top < 77) b(x, top, 1, 82 - Math.round(top), C.hill);
+      }
+      [[60, 8, 7], [78, 10, 9], [98, 8, 6], [118, 11, 10], [141, 9, 7], [160, 8, 8], [184, 10, 7]].forEach(([at, w, tall], i) => {
+        const x = Math.round(((at - near) % 520 + 520) % 520), u = at, ground = Math.round(79 - 22 * Math.sin((u / 520) * Math.PI * 2));
+        [x, x - 520].forEach((hx) => {
+          if (hx > W || hx < -20) return;
+          b(hx, ground - tall, w, tall + 2, C.wall); b(hx - 1, ground - tall - 2, w + 2, 2, C.roof); b(hx + 1, ground - tall - 3, w - 2, 1, C.roof);
+          const on = k > 0.3 + noise(i + 5) * 0.45, pane = on ? '#ffdb85' : EVENING.pane[0];
+          b(hx + 2, ground - tall + 2, 2, 2, pane); b(hx + w - 4, ground - tall + 2, 2, 2, pane);
+        });
+      });
+      b(0, 77, W, ROAD - 77, C.verge);
+      for (let i = 0; i < Math.ceil(W / 132) + 2; i++) ctx.drawImage(tree, Math.round(i * 132 - side % 132 - 44), 34);
+      b(0, 73, W, 2, C.rail);
+      for (let x = -(side % 22); x < W; x += 22) b(x, 73, 2, 6, C.rail);
+      b(0, ROAD, W, H - ROAD, C.road); b(0, ROAD, W, 1, blend(C.road, '#fff0cf', 0.18));
+      for (let x = -((f * 2) % 34); x < W; x += 34) b(x, 91, 16, 1, C.line);
+      car(b, Math.round(W * (W < 200 ? 0.2 : 0.3)), 72 + (f % 22 < 3 ? 1 : 0), f, k);
+      b(0, 104, W, 4, C.grass);
+      for (let x = -((f * 3) % 7), i = Math.floor((f * 3) / 7); x < W; x += 7, i++) { const t = 1 + Math.floor(noise(i) * 4); b(x, 104 - t, 1, t, C.grass); b(x + 2, 105 - t, 2, t, C.grass); }
+    };
+
+    let goal = reduce ? 0.45 : 0, now = goal, last = -1;
+    const size = () => {
+      const w = canvas.clientWidth < 620 ? 150 : 288;
+      if (canvas.width !== w || canvas.height !== H) { W = canvas.width = w; canvas.height = H; dark = -1; last = -1; }
+    };
+    const draw = (f) => {
+      size();
+      const step = Math.round(now * 80) / 80;
+      if (step !== dark) light(step);
+      scene(f, step);
+    };
+    if (!reduce) {
+      drive.classList.add('live');
+      scenes.push(() => {
+        const k = pin(drive.parentNode, drive), y = canvas.getBoundingClientRect().top / innerHeight;
+        goal = Math.max(0, Math.min(1, k === null ? (0.6 - y) / 0.6 : (k - 0.04) / 0.8));
       });
     }
+    const view = loop(canvas, (t) => {
+      const f = Math.floor(t / 45);
+      if (f === last) return;
+      last = f;
+      now += Math.max(-0.02, Math.min(0.02, goal - now)); // the light never jumps
+      draw(f);
+    });
+    addEventListener('resize', () => { last = -1; view.redraw(); });
   }
+
   /* ---------- p.ause at work: it goes through an example app page by page, as the page scrolls ---------- */
   /* The map follows the report of the service: one square per page, grouped by area. */
   const scan = document.querySelector('.scan');
