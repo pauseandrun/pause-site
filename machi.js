@@ -147,7 +147,7 @@
   }
 
   /* ---------- the request flow ---------- */
-  const A = '#4f6d7a', B = '#c8743f', OK = '#5f8a4e', INK = '#3b2f2f';
+  const A = '#4f6d7a', B = '#c8743f', OK = '#557d45', INK = '#3b2f2f';
   const human = (hair, shirt) => ({ rect, set }) => {
     rect(5, 1, 6, 2, hair); rect(4, 2, 8, 2, hair);
     rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
@@ -162,16 +162,6 @@
     'admin-b': (p) => {
       human('#2f2622', B)(p);
       p.rect(9, 11, 3, 3, '#f4ead8'); p.set(10, 12, INK);
-    },
-    lock: ({ rect }) => {
-      const c = '#c3b39b';
-      rect(5, 2, 6, 1, c); rect(4, 3, 2, 5, c); rect(10, 3, 2, 5, c);
-      rect(2, 7, 12, 8, c); rect(7, 10, 2, 3, INK);
-    },
-    'lock-open': ({ rect }) => {
-      const c = '#e0956f';
-      rect(5, 1, 6, 1, c); rect(4, 2, 2, 6, c); rect(10, 2, 2, 2, c);
-      rect(2, 7, 12, 8, c); rect(7, 10, 2, 3, INK);
     },
     api: ({ rect, set }) => {
       rect(2, 1, 12, 14, INK);
@@ -195,28 +185,19 @@
       rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
       rect(3, 9, 10, 6, '#8fb3c2'); rect(2, 10, 1, 5, '#8fb3c2'); rect(13, 10, 1, 5, '#8fb3c2');
     },
-    file: ({ rect }) => {
-      rect(3, 1, 8, 14, '#e9dcc4'); rect(11, 4, 2, 11, '#e9dcc4'); rect(11, 1, 1, 3, '#cdbd9f'); rect(12, 3, 1, 1, '#cdbd9f');
-      [4, 6, 8, 10, 12].forEach((y, i) => rect(5, y, i % 2 ? 4 : 6, 1, '#a8987e'));
-    },
     db: ({ rect }) => {
       rect(3, 1, 10, 1, INK); rect(2, 2, 12, 13, INK); rect(3, 15, 10, 1, INK);
       [[3, A], [6, A], [9, B], [12, B]].forEach(([y, c]) => rect(3, y, 10, 2, c));
     }
   };
-  /* Stat pictograms: data-count figures, some marked bad or swapped for another sprite. */
-  document.querySelectorAll('.pix[data-count]').forEach((box) => {
-    const bad = new Set((box.dataset.bad || '').split(',').filter(Boolean).map(Number));
-    const odd = new Set((box.dataset.odd || '').split(',').filter(Boolean).map(Number));
+  /* A row of data-count figures, with some swapped for another sprite. */
+  document.querySelectorAll('.crowd').forEach((box) => {
+    const odd = new Set(box.dataset.odd.split(',').map(Number));
     for (let i = 0; i < Number(box.dataset.count); i++) {
-      const cell = document.createElement('i');
-      cell.style.setProperty('--i', i);
-      if (bad.has(i)) cell.className = 'bad';
       const c = document.createElement('canvas');
       c.width = c.height = 16;
       c.dataset.sprite = odd.has(i) ? box.dataset.oddSprite : box.dataset.sprite;
-      cell.append(c);
-      box.append(cell);
+      box.append(c);
     }
   });
   document.querySelectorAll('canvas[data-sprite]').forEach((c) => {
@@ -228,12 +209,12 @@
   /* ---------- the problem: one diagram, six ways it goes wrong ---------- */
   /* who, sprite, request, [leak answer, query, row], [fixed answer, query, row]; same order as .cases in the HTML */
   const CASES = [
-    ['Customer at company A', 'user', 'GET /invoices/42', ['200 \u00b7 Company B\u2019s invoice', 'where id = 42', 'B\u2019s row'], ['404 \u00b7 Not found', 'where id = 42 and company = A', 'no match']],
-    ['Employee', 'user', 'GET /payslips/7', ['200 \u00b7 A colleague\u2019s payslip', 'where id = 7', 'the colleague\u2019s row'], ['404 \u00b7 Not found', 'where id = 7 and employee = me', 'no match']],
-    ['Member who may only read', 'user', 'DELETE /projects/9', ['200 \u00b7 Project deleted', 'delete where id = 9', '1 row gone'], ['403 \u00b7 Not allowed', 'role in project 9?', 'reader']],
-    ['Ordinary member', 'user', 'PATCH /me role=admin', ['200 \u00b7 You are an admin', 'set role = admin', 'saved'], ['403 \u00b7 Not allowed', 'role of this user?', 'member']],
-    ['Visitor, signed out', 'visitor', 'GET /customers.csv', ['200 \u00b7 Every customer', 'select all customers', '1,204 rows'], ['401 \u00b7 Sign in first', 'who is asking?', 'nobody']],
-    ['Former employee', 'user', 'GET /reports/q4', ['200 \u00b7 Internal report', 'where id = q4', 'the report'], ['403 \u00b7 Not allowed', 'still on the team?', 'no']]
+    ['Customer at company A', 'user', 'GET /invoices/42', ['200 Company B\u2019s invoice', 'where id = 42', 'B\u2019s row'], ['404 Not found', 'where id = 42 and company = A', 'no match']],
+    ['Employee', 'user', 'GET /payslips/7', ['200 A colleague\u2019s payslip', 'where id = 7', 'the colleague\u2019s row'], ['404 Not found', 'where id = 7 and employee = me', 'no match']],
+    ['Member who may only read', 'user', 'DELETE /projects/9', ['200 Project deleted', 'delete where id = 9', '1 row gone'], ['403 Not allowed', 'role in project 9?', 'reader']],
+    ['Ordinary member', 'user', 'PATCH /me role=admin', ['200 You are an admin', 'set role = admin', 'saved'], ['403 Not allowed', 'role of this user?', 'member']],
+    ['Visitor, signed out', 'visitor', 'GET /customers.csv', ['200 Every customer', 'select all customers', '1,204 rows'], ['401 Sign in first', 'who is asking?', 'nobody']],
+    ['Former employee', 'user', 'GET /reports/q4', ['200 Internal report', 'where id = q4', 'the report'], ['403 Not allowed', 'still on the team?', 'no']]
   ];
   const cases = document.querySelectorAll('.cases li');
   const sides = document.querySelectorAll('.flow');
@@ -268,21 +249,6 @@
     new IntersectionObserver(([e]) => flows.classList.toggle('run', e.isIntersecting)).observe(flows);
   }
 
-  /* ---------- step icons ---------- */
-  const ICONS = {
-    connect: ['................', '..kkkk..........', '.k....k.........', '.k....k.........', '..kkkk..........', '....k.....gggg..', '....k....g....g.', '....k....g....g.', '....k.....gggg..', '....k.......g...', '....kggggggg....', '....k...........', '..kkkk..........', '.k....k.........', '.k....k.........', '..kkkk..........'],
-    rules: ['................', '..kkkkkkkkkkkk..', '..k..........k..', '..k.g..kkkkk.k..', '..kgg........k..', '..k..........k..', '..k.g..kkkk..k..', '..kgg........k..', '..k..........k..', '..k.r..kkkkk.k..', '..krr........k..', '..k..........k..', '..k....kkk...k..', '..k..........k..', '..kkkkkkkkkkkk..', '................'],
-    people: ['................', '..hhh......hhh..', '..fff......fff..', '..fff......fff..', '.aaaaa....rrrrr.', '.aaaaa....rrrrr.', '.aaaaa....rrrrr.', '................', '......kkkk......', '.....k....k.....', '.....k....k.....', '....kkkkkkkk....', '....kkkggkkk....', '....kkkggkkk....', '....kkkkkkkk....', '................'],
-    fix: ['................', '...kkkkkkkk.....', '...k......kk....', '...k.gggg..kk...', '...k.........k..', '...k.gggggg..k..', '...k.........k..', '...k.gggg....k..', '...k.........k..', '...k....ggg..k..', '...k...g.....k..', '...k..g......k..', '...kkkkkkkkkkk..', '................', '................', '................'],
-    approve: ['................', '......hhhh......', '.....hffffh.....', '.....ffffff.....', '......ffff......', '.....bbbbbb.....', '....bbbbbbbb....', '....bbbbbbbb....', '....bb.bb.bb....', '..kkkkkkkkkkkk..', '..k..........k..', '..k.ccccccc..k..', '..k..........k..', '..kkkkkkkkkkkk..', '................', '................']
-  };
-  const PAL = { k: '#3b2f2f', w: '#f6e3c4', a: A, b: A, r: B, g: OK, h: '#2f2622', f: '#f0c9a8', c: '#a8553f' };
-  document.querySelectorAll('canvas.icon').forEach((cv) => {
-    const g = makeGrid(16, 16);
-    painter(g).sprite(0, 0, ICONS[cv.dataset.icon] || [], PAL);
-    paint(cv.getContext('2d'), g);
-  });
-
   /* ---------- the attempts table: cells appear one by one ---------- */
   document.querySelectorAll('.tries tbody td').forEach((cell, i) => cell.style.setProperty('--i', i));
   const tries = document.querySelector('.tries');
@@ -291,40 +257,23 @@
     seen.observe(tries);
   }
 
-  /* ---------- the example report: four groups as tabs (all visible without JavaScript) ---------- */
-  const piles = document.querySelector('.piles');
-  if (piles) {
-    const tabs = [...piles.querySelectorAll('a')];
-    const panels = tabs.map((t) => document.querySelector(t.hash));
-    const show = (n, focus) => {
-      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; panels[i].hidden = i !== n; });
-      if (focus) tabs[n].focus();
-    };
-    piles.setAttribute('role', 'tablist');
-    piles.setAttribute('aria-label', 'Groups in the report');
-    tabs.forEach((t, i) => {
-      t.id = 'tab-' + panels[i].id;
-      t.setAttribute('role', 'tab');
-      t.setAttribute('aria-controls', panels[i].id);
-      panels[i].setAttribute('role', 'tabpanel');
-      panels[i].removeAttribute('aria-label');
-      panels[i].setAttribute('aria-labelledby', t.id);
-      t.addEventListener('click', (e) => { e.preventDefault(); show(i); });
-      t.addEventListener('keydown', (e) => {
-        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1, ' ': i }[e.key];
-        if (to === undefined) return;
-        e.preventDefault();
-        show((to + tabs.length) % tabs.length, true);
-      });
+  /* ---------- side panels ---------- */
+  document.querySelectorAll('.panel').forEach((panel) => {
+    const open = () => { if (!panel.open) panel.showModal(); panel.scrollTop = 0; };
+    document.querySelectorAll('a.more[href="#' + panel.id + '"]').forEach((a) => {
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-haspopup', 'dialog');
+      a.addEventListener('click', (e) => { e.preventDefault(); open(); });
+      a.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); open(); } });
     });
-    show(0);
-  }
-
-  /* ---------- reveal on scroll ---------- */
-  const reveal = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('.reveal').forEach((el) => reveal.observe(el));
+    const close = panel.querySelector('.close');
+    close.setAttribute('role', 'button');
+    close.addEventListener('click', (e) => { e.preventDefault(); panel.close(); });
+    panel.addEventListener('click', (e) => { if (e.target === panel && e.offsetX < 0) panel.close(); });
+    /* a link straight to a panel, such as /#report */
+    panel.addEventListener('close', () => { if (location.hash === '#' + panel.id) history.replaceState(null, '', location.pathname); });
+    if (location.hash === '#' + panel.id) open();
+  });
 
   /* ---------- header, menu, active section ---------- */
   const top = document.getElementById('top');
@@ -341,8 +290,8 @@
   const links = [...nav.querySelectorAll('a[href^="#"]')];
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      links.forEach((a) => a.setAttribute('aria-current', String(a.hash === '#' + e.target.id)));
+      const link = links.find((a) => a.hash === '#' + e.target.id);
+      if (link) link.setAttribute('aria-current', String(e.isIntersecting));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main > section[id]').forEach((s) => spy.observe(s));
