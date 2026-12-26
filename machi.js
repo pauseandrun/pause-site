@@ -271,7 +271,7 @@
     return Math.max(0, Math.min(1, (top - box.top) / Math.max(1, box.height - height)));
   };
 
-  /* ---------- the problem: four requests go through, then the missing check is put back ---------- */
+  /* ---------- the problem: four requests go through, then the missing checks are put back ---------- */
   const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
   /* One slot of the app per request. ask: how far the request got through, 0 to 1. fix: the check slides in, then the refusal goes out. */
   const slot = (canvas, ask, fix) => {
@@ -290,12 +290,10 @@
     }
     paint(canvas.getContext('2d'), g);
   };
-  const track = document.querySelector('.gate-track');
-  if (track) {
-    const stage = track.querySelector('.stage'), gate = track.querySelector('.gate');
-    const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), code: li.querySelector('.out code'), ask: 0, fix: 0, askTo: 0, fixTo: 0 }));
-    const draw = (row) => {
-      const { li, canvas, code, ask, fix } = row;
+  const gate = document.querySelector('.gate');
+  if (gate) {
+    const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), code: li.querySelector('.out code'), began: 0 }));
+    const draw = ({ li, canvas, code }, ask, fix) => {
       slot(canvas, ask, fix);
       li.style.setProperty('--in', between(ask, 0, 0.35));
       li.style.setProperty('--yes', between(ask, 0.65, 1));
@@ -306,34 +304,27 @@
     if (reduce) rows.forEach((row) => slot(row.canvas, 1, 1)); // both answers stay on the page
     else {
       gate.classList.add('live');
-      rows.forEach(draw);
-      /* the drawing glides after the scroll position, so a flick of the wheel never makes it jump */
-      let moving = false, before = 0;
+      rows.forEach((row) => draw(row, 0, 0));
+      /* It plays once, by itself, and never holds the page: each request sets off when its row comes into view, shortly after the one above. */
+      const glide = (k) => k * k * (3 - 2 * k);
+      let running = false;
       const step = (now) => {
-        const pace = Math.min(3, (now - before) / 16.7), glide = (v, to) => {
-          const next = v + Math.max(-0.03, Math.min(0.03, (to - v) * 0.16)) * pace;
-          return Math.abs(to - next) < 0.004 ? to : next;
-        };
-        before = now;
-        moving = false;
+        running = false;
         rows.forEach((row) => {
-          if (row.ask === row.askTo && row.fix === row.fixTo) return;
-          row.ask = glide(row.ask, row.askTo);
-          row.fix = glide(row.fix, row.fixTo);
-          draw(row);
-          moving = true;
+          if (!row.began || row.done) return;
+          const s = (now - row.began) / 1000;
+          draw(row, glide(between(s, 0, 1)), glide(between(s, 2, 3.1)));
+          if (s > 3.1) row.done = true; else running = true;
         });
-        if (moving) requestAnimationFrame(step);
+        if (running) requestAnimationFrame(step);
       };
       scenes.push(() => {
-        const k = pin(track, stage);
-        const near = 1 - (stage.getBoundingClientRect().top - parseFloat(stage.style.getPropertyValue('--top'))) / innerHeight; // 1 when it stops
+        const now = performance.now();
         rows.forEach((row, i) => {
-          const y = row.li.getBoundingClientRect().top / innerHeight;
-          row.askTo = k === null ? between(-y, -0.92, -0.68) : between(near, 0.55 + i * 0.08, 0.76 + i * 0.08);
-          row.fixTo = k === null ? between(-y, -0.6, -0.3) : between(k, 0.06 + i * 0.16, 0.44 + i * 0.16);
+          if (row.began || row.li.getBoundingClientRect().top > innerHeight * 0.86) return;
+          row.began = Math.max(now, i && rows[i - 1].began ? rows[i - 1].began + 220 : 0);
         });
-        if (!moving) { moving = true; requestAnimationFrame((now) => { before = now - 16.7; step(now); }); }
+        if (!running && rows.some((row) => row.began && !row.done)) { running = true; requestAnimationFrame(step); }
       });
     }
   }
@@ -399,12 +390,13 @@
       tries.classList.add('live');
       scenes.push(() => {
         const y = people[0].li.getBoundingClientRect().bottom / innerHeight;
-        people.forEach((person, i) => update(person, y < 0.95 - [0, 3.5, 1, 2][i] * 0.06)); // the leak comes last
+        people.forEach((person, i) => update(person, person.tried || y < 0.95 - [0, 3.5, 1, 2][i] * 0.06)); // the leak comes last, and an answer stays
       });
     }
   }
 
-  /* ---------- the end: code is written very fast, stops at a leak, and the cursor becomes a pause sign. It plays once, by itself ---------- */
+  /* ---------- the end: code is written very fast, stops at a leak, and the cursor becomes a pause sign.
+     The code is already being written when the picture comes into view. It slows down and stops once enough of it can be seen, and the rest plays once. ---------- */
   const ending = document.querySelector('.ending');
   if (ending) {
     const ctx = ending.getContext('2d');
@@ -439,7 +431,7 @@ def remove(id: int, user=Depends(current_user)):
 `.split('\n');
     const LAST = ['', '@app.get("/invoices/{id}")', 'def invoice(id: int, user=Depends(current_user)):'];
     const HEAD = '    return db.invoices.', LEAK = 'all()', FIX = 'of(user)', TAIL = '.one(id)', FULL = HEAD + LEAK + TAIL;
-    const RUN = CODE.length * 5 + 2; // lines written before it stops
+    const RUN = CODE.length * 3 + 2, RACE = 3.4, SPEED = RUN * 2.4 / RACE; // lines written before it stops, seconds, lines a second
     const CURSOR = '#eba98a', FONT = 'px "JetBrains Mono", monospace';
     const part = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
     const soft = (k) => k * k * (3 - 2 * k);
@@ -454,9 +446,9 @@ def remove(id: int, user=Depends(current_user)):
       }, []));
       return known.get(text);
     };
-    let near = null, began = 0;
+    let near = null, first = 0, began = 0, from = 0; // from: the line it was at when it began to slow down
 
-    const draw = (s) => {
+    const draw = (s, racing) => {
       const w = ending.clientWidth, h = ending.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
       if (ending.width !== Math.round(w * dpr) || ending.height !== Math.round(h * dpr)) { ending.width = Math.round(w * dpr); ending.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -474,8 +466,8 @@ def remove(id: int, user=Depends(current_user)):
       };
 
       // the code above; once the sign stands, the lines beside the pointer become a little brighter
-      const p = part(s, 0.2, 4.6), written = RUN * (1 - (1 - p) ** 2.4), tip = Math.min(RUN, Math.floor(written));
-      const quiet = soft(part(s, 7.7, 9)), dim = 1 - quiet * 0.86;
+      const p = part(s, 0, RACE), written = racing ? from : from + (RUN - from) * (1 - (1 - p) ** 2.4), tip = Math.min(RUN, Math.floor(written));
+      const quiet = soft(part(s, 6.1, 7.3)), dim = 1 - quiet * 0.86;
       for (let n = tip - Math.ceil(h / row); n <= tip && n < RUN; n++) {
         const y = mid - ((p < 1 ? written : RUN) - n) * row;
         if (y < -row || y > h + row) continue;
@@ -484,21 +476,21 @@ def remove(id: int, user=Depends(current_user)):
       }
 
       // the last line: written, stopped, corrected
-      const typed = Math.floor(part(s, 4.6, 5.3) * FULL.length), gone = Math.floor(part(s, 6.2, 6.5) * LEAK.length), fixed = gone === LEAK.length;
-      const word = fixed ? FIX.slice(0, Math.floor(part(s, 6.6, 7.2) * FIX.length)) : LEAK.slice(0, LEAK.length - gone);
+      const typed = Math.floor(part(s, 3.4, 4) * FULL.length), gone = Math.floor(part(s, 4.8, 5.05) * LEAK.length), fixed = gone === LEAK.length;
+      const word = fixed ? FIX.slice(0, Math.floor(part(s, 5.15, 5.65) * FIX.length)) : LEAK.slice(0, LEAK.length - gone);
       let x = left + one * (p < 1 ? Math.ceil(lineAt(tip).length * (written - tip)) : typed);
       const y = p < 1 ? mid - (written - tip) * row : mid;
       if (p === 1 && typed < FULL.length) say(FULL.slice(0, typed), left, mid, 1);
       else if (p === 1) {
-        if (s > 5.5) { ctx.globalAlpha = (fixed ? 0.55 : 0.75) * dim; ctx.fillStyle = fixed ? '#4c6b3c' : '#9c4330'; ctx.fillRect(0, mid - row / 2, w, row); ctx.globalAlpha = 1; }
-        say(HEAD, left, mid, dim); say(word, left + HEAD.length * one, mid, dim, s > 5.5 ? '#fff6e6' : ''); say(TAIL, left + (HEAD.length + word.length) * one, mid, dim);
-        if (s > 6) x = left + (HEAD.length + word.length) * one;
+        if (s > 4.15) { ctx.globalAlpha = (fixed ? 0.55 : 0.75) * dim; ctx.fillStyle = fixed ? '#4c6b3c' : '#9c4330'; ctx.fillRect(0, mid - row / 2, w, row); ctx.globalAlpha = 1; }
+        say(HEAD, left, mid, dim); say(word, left + HEAD.length * one, mid, dim, s > 4.15 ? '#fff6e6' : ''); say(TAIL, left + (HEAD.length + word.length) * one, mid, dim);
+        if (s > 4.7) x = left + (HEAD.length + word.length) * one;
       }
 
       // the cursor, then two of them
-      const grow = soft(part(s, 7.9, 9.3)), tall = row * 0.86 + (h * 0.6 - row * 0.86) * grow, wide = one * 0.3 + (h * 0.17 - one * 0.3) * grow, gap = h * 0.17 * grow;
+      const grow = soft(part(s, 6.3, 7.6)), tall = row * 0.86 + (h * 0.6 - row * 0.86) * grow, wide = one * 0.3 + (h * 0.17 - one * 0.3) * grow, gap = h * 0.17 * grow;
       const cx = x + (w / 2 - x) * grow, cy = y + (h / 2 - y) * grow;
-      ctx.globalAlpha = s < 4.6 || (s > 6.1 && s < 9.3) ? 1 : s < 9.3 ? (s * 2.2 % 1 < 0.6 ? 1 : 0.1) : 0.95 + 0.05 * Math.cos((s - 9.3) * 1.7);
+      ctx.globalAlpha = s < 3.4 || (s > 4.7 && s < 7.6) ? 1 : s < 7.6 ? (s * 2.2 % 1 < 0.6 ? 1 : 0.1) : 0.95 + 0.05 * Math.cos((s - 7.6) * 1.7);
       ctx.fillStyle = CURSOR;
       if (grow > 0) { ctx.fillRect(cx - gap / 2 - wide, cy - tall / 2, wide, tall); ctx.fillRect(cx + gap / 2, cy - tall / 2, wide, tall); }
       else ctx.fillRect(cx - wide / 2, cy - tall / 2, wide, tall);
@@ -508,11 +500,13 @@ def remove(id: int, user=Depends(current_user)):
     ending.addEventListener('pointerleave', () => { near = null; });
     const view2 = loop(ending, (t) => {
       if (reduce) { draw(12); return; }
-      if (!began) { // it starts once most of the picture is on the screen
+      if (!began) {
+        first = first || t;
+        from = ((t - first) / 1000 * SPEED) % CODE.length; // the same lines come round again, so it can go on for as long as needed
         const box = ending.getBoundingClientRect();
-        if (box.top + box.height * 0.55 < innerHeight) began = t;
+        if (box.top + box.height * 0.35 < innerHeight) began = t;
       }
-      draw(began ? (t - began) / 1000 : 0);
+      draw((t - (began || t)) / 1000, !began);
     });
     addEventListener('resize', view2.redraw);
     document.fonts.load('500 19' + FONT).then(view2.redraw, () => {});
@@ -577,15 +571,37 @@ def remove(id: int, user=Depends(current_user)):
       scan.querySelector('.screen').prepend(attempt);
       scan.classList.add('live');
       const stage = scan.parentNode, track = stage.parentNode, head = scan.previousElementSibling;
-      let last = -1;
+      let last = -1, far = 0, over = false, idle = 0, touching = false, turned = 0, rest = 0, busy = 0;
+      /* Once the visitor has seen it all, the extra scroll distance goes away without moving the picture, so the way back is short. */
+      const release = () => {
+        if (over || far < 1 || touching) return;
+        if (performance.now() < busy) { settle(); return; }
+        over = true;
+        const was = scan.getBoundingClientRect().top;
+        [stage, track].forEach((el) => el.classList.remove('pinned'));
+        scrollBy({ top: scan.getBoundingClientRect().top - was, behavior: 'instant' });
+      };
+      const settle = () => { // wait until the page really stands still
+        clearTimeout(idle);
+        rest = scrollY;
+        idle = setTimeout(() => { if (scrollY === rest) release(); else settle(); }, 150);
+      };
+      ['click', 'keydown'].forEach((name) => addEventListener(name, () => { busy = performance.now() + 600; })); // a link or a key may be about to scroll the page
+      addEventListener('touchstart', () => { touching = true; }, { passive: true });
+      ['touchend', 'touchcancel'].forEach((name) => addEventListener(name, (e) => { touching = e.touches.length > 0; follow(); }, { passive: true }));
+      addEventListener('wheel', (e) => { if (e.deltaY < 0) turned = performance.now(); }, { passive: true });
       scenes.push(() => {
+        if (over) return;
+        const back = performance.now() - turned < 100; // turned round with the wheel; a menu link that scrolls up is left alone
         /* the heading stays with the figure if both fit, otherwise the figure is held alone */
         const both = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) + scan.offsetHeight < innerHeight - 80;
         (both ? stage : track).classList.remove('pinned');
         const k = both ? pin(track, stage) : pin(stage, scan);
         const at = k === null ? (innerHeight * 0.55 - scan.getBoundingClientRect().top) / (innerHeight * 0.75) : k;
-        const done = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length)));
-        scan.classList.toggle('fixed', at > 0.84);
+        far = Math.max(far, at); // what is found stays found
+        if (far >= 1) { if (back) release(); else settle(); }
+        const done = Math.max(0, Math.min(pages.length, Math.ceil((far - 0.04) / 0.72 * pages.length)));
+        scan.classList.toggle('fixed', far > 0.84);
         if (done === last) return;
         last = done;
         show(done);
