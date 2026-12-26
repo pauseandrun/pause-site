@@ -85,44 +85,46 @@
   </section>
 
   <section id="problem" class="block reveal">
-    <div class="head">
-      <h2>One missing check, and your app says yes when it should say no.</h2>
-      <p>A missing check is easy to overlook, because nothing looks broken.</p>
-    </div>
     <div class="gate-track">
-      <figure class="gate">
-        <figcaption><p>p.ause finds the missing check.<br>You approve the fix.</p><span>Your app</span></figcaption>
-        <ul>
-          <li>
-            <p class="q"><small>Customer at company A</small>Show me company B&rsquo;s invoice.</p>
-            <span class="wire" aria-hidden="true"><code>GET /invoices/42</code></span>
-            <canvas width="40" height="22" aria-hidden="true"></canvas>
-            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="404"></code></span>
-            <div class="a"><p class="yes"><b>Yes.</b>Here is company B&rsquo;s invoice.</p><p class="no"><b>No.</b>That invoice isn&rsquo;t yours.</p></div>
-          </li>
-          <li>
-            <p class="q"><small>Team member</small>Make me an admin.</p>
-            <span class="wire" aria-hidden="true"><code>PATCH /me</code></span>
-            <canvas width="40" height="22" aria-hidden="true"></canvas>
-            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
-            <div class="a"><p class="yes"><b>Yes.</b>You are an admin now.</p><p class="no"><b>No.</b>Only an admin can do that.</p></div>
-          </li>
-          <li>
-            <p class="q"><small>Visitor, not signed in</small>Give me the customer list.</p>
-            <span class="wire" aria-hidden="true"><code>GET /customers</code></span>
-            <canvas width="40" height="22" aria-hidden="true"></canvas>
-            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="401"></code></span>
-            <div class="a"><p class="yes"><b>Yes.</b>Here is every customer.</p><p class="no"><b>No.</b>Sign in first.</p></div>
-          </li>
-          <li>
-            <p class="q"><small>Former employee</small>Open last quarter&rsquo;s report.</p>
-            <span class="wire" aria-hidden="true"><code>GET /reports/q4</code></span>
-            <canvas width="40" height="22" aria-hidden="true"></canvas>
-            <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
-            <div class="a"><p class="yes"><b>Yes.</b>Here is the report.</p><p class="no"><b>No.</b>You left the team.</p></div>
-          </li>
-        </ul>
-      </figure>
+      <div class="stage">
+        <div class="head">
+          <h2>One missing check, and your app says yes when it should say no.</h2>
+          <p>A missing check is easy to overlook, because nothing looks broken.</p>
+        </div>
+        <figure class="gate">
+          <figcaption><p>p.ause finds the missing check.<br>You approve the fix.</p><span>Your app</span></figcaption>
+          <ul>
+            <li>
+              <p class="q"><small>Customer at company A</small>Show me company B&rsquo;s invoice.</p>
+              <span class="wire" aria-hidden="true"><code>GET /invoices/42</code></span>
+              <canvas width="40" height="22" aria-hidden="true"></canvas>
+              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="404"></code></span>
+              <div class="a"><p class="yes"><b>Yes.</b>Here is company B&rsquo;s invoice.</p><p class="no"><b>No.</b>That invoice isn&rsquo;t yours.</p></div>
+            </li>
+            <li>
+              <p class="q"><small>Team member</small>Make me an admin.</p>
+              <span class="wire" aria-hidden="true"><code>PATCH /me</code></span>
+              <canvas width="40" height="22" aria-hidden="true"></canvas>
+              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
+              <div class="a"><p class="yes"><b>Yes.</b>You are an admin now.</p><p class="no"><b>No.</b>Only an admin can do that.</p></div>
+            </li>
+            <li>
+              <p class="q"><small>Visitor, not signed in</small>Give me the customer list.</p>
+              <span class="wire" aria-hidden="true"><code>GET /customers</code></span>
+              <canvas width="40" height="22" aria-hidden="true"></canvas>
+              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="401"></code></span>
+              <div class="a"><p class="yes"><b>Yes.</b>Here is every customer.</p><p class="no"><b>No.</b>Sign in first.</p></div>
+            </li>
+            <li>
+              <p class="q"><small>Former employee</small>Open last quarter&rsquo;s report.</p>
+              <span class="wire" aria-hidden="true"><code>GET /reports/q4</code></span>
+              <canvas width="40" height="22" aria-hidden="true"></canvas>
+              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
+              <div class="a"><p class="yes"><b>Yes.</b>Here is the report.</p><p class="no"><b>No.</b>You left the team.</p></div>
+            </li>
+          </ul>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -154,28 +156,30 @@
   </section>
 
   <section id="report" class="block reveal">
-    <div class="head">
-      <h2>Every page gets a straight answer.</h2>
-      <p>Share the report with a customer who asks how you protect their data.</p>
-    </div>
     <div class="scan-track">
-      <figure class="scan">
-        <figcaption>p.ause at work on an example app with 38 pages</figcaption>
-        <div class="map" aria-hidden="true"></div>
-        <div class="screen">
-          <div class="fix">
-            <h3>p.ause writes the fix and tests it.</h3>
-            <pre><code><span class="del">- invoices.all().one(id)</span><span class="add">+ invoices.of(user).one(id)</span></code></pre>
-            <p>It waits on GitHub until your team approves it.</p>
-          </div>
+      <div class="stage">
+        <div class="head">
+          <h2>Every page gets a straight answer.</h2>
+          <p>Share the report with a customer who asks how you protect their data.</p>
         </div>
-        <ul class="counts">
-          <li class="hot"><b>2</b>Confirmed</li>
-          <li class="warm"><b>2</b>Suspected</li>
-          <li class="cool"><b>32</b>Tried, no leak seen</li>
-          <li class="none"><b>2</b>Not checked</li>
-        </ul>
-      </figure>
+        <figure class="scan">
+          <figcaption>p.ause at work on an example app with 38 pages</figcaption>
+          <div class="map" aria-hidden="true"></div>
+          <div class="screen">
+            <div class="fix">
+              <h3>p.ause writes the fix and tests it.</h3>
+              <pre><code><span class="del">- invoices.all().one(id)</span><span class="add">+ invoices.of(user).one(id)</span></code></pre>
+              <p>It waits on GitHub until your team approves it.</p>
+            </div>
+          </div>
+          <ul class="counts">
+            <li class="hot"><b>2</b>Confirmed</li>
+            <li class="warm"><b>2</b>Suspected</li>
+            <li class="cool"><b>32</b>Tried, no leak seen</li>
+            <li class="none"><b>2</b>Not checked</li>
+          </ul>
+        </figure>
+      </div>
     </div>
   </section>
 

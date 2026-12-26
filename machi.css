@@ -207,9 +207,10 @@ html:not(.js) :is(.tries, .switches, .drive) canvas { display: none; }
 
 /* the problem: four requests, one app. Scrolling puts the missing checks back */
 .gate { padding: clamp(18px, 3vw, 32px); background: var(--panel); border-top: 2px solid var(--ink); }
-.gate.live, .scan.live, .drive.live { position: sticky; top: var(--top, 88px); }
+.pinned > :last-child { position: sticky; top: var(--top, 88px); }
+.stage .head { margin-bottom: clamp(24px, 3vw, 40px); }
 .pinned::after { content: ""; display: block; height: 80vh; }
-.scan-track.pinned::after { height: 130vh; }
+.scan-track.pinned::after, .scan-track .pinned::after { height: 130vh; }
 .gate ul { list-style: none; margin: 0; padding: 0; }
 .gate figcaption, .gate li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, .5fr) 160px minmax(48px, .5fr) minmax(0, 1fr); align-items: center; }
 .gate figcaption { align-items: end; margin-bottom: 14px; }
@@ -228,14 +229,12 @@ html:not(.js) :is(.tries, .switches, .drive) canvas { display: none; }
 .wire::before { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: left; }
 .wire.out::before { background: var(--ok); }
 .wire code { position: absolute; left: 0; right: 0; bottom: 14px; font: 12.5px/1.3 var(--mono); text-align: center; white-space: nowrap; opacity: 0; transition: opacity .2s; }
-.live .wire::before { transition: transform .25s linear, background .2s; }
-.live .idle .wire::before { transform: scaleX(0); }
-.live .open .out::before { background: #e0785e; transition-delay: .25s; }
+.live .wire::before { transform: scaleX(var(--in, 0)); }
+.live .out::before { background: #e0785e; transform: scaleX(var(--yes, 0)); }
+.live .out::after { content: ""; position: absolute; inset: 0; background: var(--ok); transform: scaleX(var(--no, 0)); transform-origin: left; }
 .live .a p { grid-area: 1 / 1; transition: opacity .2s, transform .3s var(--ease); }
 .live .idle .a p, .live .open .no, .live .shut .yes { opacity: 0; }
 .live .idle .a p, .live .open .no { transform: translateX(-10px); }
-.live .open .yes { transition-delay: .45s; }
-.live .shut .no { transition-delay: .2s; }
 @media (hover: hover) {
   .gate ul:hover li:not(:hover) > :not(canvas) { opacity: .4; }
   .gate li:hover code { opacity: 1; }

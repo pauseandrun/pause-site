@@ -262,7 +262,7 @@
   addEventListener('resize', follow);
   /* Hold a figure in the middle of the screen while its track scrolls by. Returns how far along it is, from 0 to 1, or null when the figure is too tall to hold. */
   const pin = (track, figure) => {
-    const room = innerHeight - 72, height = figure.offsetHeight, fits = height < room - 24;
+    const room = innerHeight - 72, height = figure.offsetHeight, fits = height < room - 8;
     const top = 72 + Math.round((room - height) / 2);
     track.classList.toggle('pinned', fits);
     figure.style.setProperty('--top', top + 'px');
@@ -272,46 +272,68 @@
   };
 
   /* ---------- the problem: four requests go through, then the missing check is put back ---------- */
-  /* One slot of the app per request. state: 'idle', 'open' (nothing in the way) or 'shut' (the check is there). */
-  const slot = (canvas, state, lift = 0) => {
+  const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
+  /* One slot of the app per request. ask: how far the request got through, 0 to 1. fix: the check slides in, then the refusal goes out. */
+  const slot = (canvas, ask, fix) => {
     const g = makeGrid(40, 22), p = painter(g);
     p.rect(0, 0, 40, 22, INK);
     p.rect(2, 1, 36, 20, '#5e4f4a');
     [4, 7, 15, 18].forEach((y) => { p.rect(5, y, 6, 1, INK); p.rect(29, y, 6, 1, INK); });
     p.rect(13, 1, 14, 20, '#2a2121');
-    if (state === 'shut') {
-      const y = 3 - lift;
+    p.rect(0, 10, Math.round(between(ask, 0.35, 0.65) * 40), 2, '#e0785e');
+    if (fix > 0) {
+      const y = Math.round(3 - 18 * (1 - between(fix, 0, 0.5)));
       p.rect(14, y, 12, 16, OK); p.rect(14, y, 12, 1, '#7ba566'); p.rect(14, y + 15, 12, 1, '#3f5f31');
       [[16, 8], [17, 9], [18, 10], [19, 9], [20, 8], [21, 7], [22, 6]].forEach(([x, dy]) => p.rect(x, y + dy - 1, 2, 2, '#f4ead8'));
-      p.rect(0, 10, 13, 2, '#f4ead8'); p.rect(27, 10, 13, 2, '#8fd0a6');
-    } else if (state === 'open') p.rect(0, 10, 40, 2, '#e0785e');
+      p.rect(0, 0, 40, 1, INK);
+      if (y === 3) { p.rect(0, 10, 13, 2, '#f4ead8'); p.rect(27, 10, Math.round(between(fix, 0.5, 0.65) * 13), 2, '#8fd0a6'); }
+    }
     paint(canvas.getContext('2d'), g);
   };
   const track = document.querySelector('.gate-track');
   if (track) {
-    const gate = track.querySelector('.gate');
-    const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), code: li.querySelector('.out code'), state: '' }));
-    const to = (row, state) => {
-      if (row.state === state) return;
-      const was = row.state;
-      row.state = state;
-      row.li.className = state;
-      row.code.textContent = row.code.dataset[state] || '';
-      if (state === 'shut' && was === 'open') { // the check drops into its slot
-        [15, 10, 6, 3, 1, 0].forEach((lift, i) => setTimeout(() => { if (row.state === 'shut') slot(row.canvas, 'shut', lift); }, i * 45));
-      } else setTimeout(() => slot(row.canvas, row.state), was && state === 'open' ? 200 : 0);
+    const stage = track.querySelector('.stage'), gate = track.querySelector('.gate');
+    const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), code: li.querySelector('.out code'), ask: 0, fix: 0, askTo: 0, fixTo: 0 }));
+    const draw = (row) => {
+      const { li, canvas, code, ask, fix } = row;
+      slot(canvas, ask, fix);
+      li.style.setProperty('--in', between(ask, 0, 0.35));
+      li.style.setProperty('--yes', between(ask, 0.65, 1));
+      li.style.setProperty('--no', between(fix, 0.65, 1));
+      const state = ask < 0.95 ? 'idle' : fix < 0.9 ? 'open' : 'shut';
+      if (li.className !== state) { li.className = state; code.textContent = code.dataset[state] || ''; }
     };
-    if (reduce) rows.forEach((row) => slot(row.canvas, 'shut')); // both answers stay on the page
+    if (reduce) rows.forEach((row) => slot(row.canvas, 1, 1)); // both answers stay on the page
     else {
       gate.classList.add('live');
-      rows.forEach((row) => to(row, 'idle'));
+      rows.forEach(draw);
+      /* the drawing glides after the scroll position, so a flick of the wheel never makes it jump */
+      let moving = false, before = 0;
+      const step = (now) => {
+        const pace = Math.min(3, (now - before) / 16.7), glide = (v, to) => {
+          const next = v + Math.max(-0.03, Math.min(0.03, (to - v) * 0.16)) * pace;
+          return Math.abs(to - next) < 0.004 ? to : next;
+        };
+        before = now;
+        moving = false;
+        rows.forEach((row) => {
+          if (row.ask === row.askTo && row.fix === row.fixTo) return;
+          row.ask = glide(row.ask, row.askTo);
+          row.fix = glide(row.fix, row.fixTo);
+          draw(row);
+          moving = true;
+        });
+        if (moving) requestAnimationFrame(step);
+      };
       scenes.push(() => {
-        const k = pin(track, gate);
+        const k = pin(track, stage);
+        const near = 1 - (stage.getBoundingClientRect().top - parseFloat(stage.style.getPropertyValue('--top'))) / innerHeight; // 1 when it stops
         rows.forEach((row, i) => {
           const y = row.li.getBoundingClientRect().top / innerHeight;
-          const shut = k === null ? y < 0.4 : k > 0.2 + i * 0.13;
-          to(row, shut ? 'shut' : y < 0.82 ? 'open' : 'idle');
+          row.askTo = k === null ? between(-y, -0.92, -0.68) : between(near, 0.55 + i * 0.08, 0.76 + i * 0.08);
+          row.fixTo = k === null ? between(-y, -0.6, -0.3) : between(k, 0.06 + i * 0.16, 0.44 + i * 0.16);
         });
+        if (!moving) { moving = true; requestAnimationFrame((now) => { before = now - 16.7; step(now); }); }
       });
     }
   }
@@ -599,10 +621,13 @@
       attempt.append(view, what, answer);
       scan.querySelector('.screen').prepend(attempt);
       scan.classList.add('live');
-      const track = scan.parentNode;
+      const stage = scan.parentNode, track = stage.parentNode, head = scan.previousElementSibling;
       let last = -1;
       scenes.push(() => {
-        const k = pin(track, scan);
+        /* the heading stays with the figure if both fit, otherwise the figure is held alone */
+        const both = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) + scan.offsetHeight < innerHeight - 80;
+        (both ? stage : track).classList.remove('pinned');
+        const k = both ? pin(track, stage) : pin(stage, scan);
         const at = k === null ? (innerHeight * 0.55 - scan.getBoundingClientRect().top) / (innerHeight * 0.75) : k;
         const done = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length)));
         scan.classList.toggle('fixed', at > 0.84);
