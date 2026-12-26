@@ -157,7 +157,7 @@
       <p>Share the report with a customer who asks how you protect their data.</p>
     </div>
     <div class="report">
-      <p class="report-top"><span class="tag">Example</span>Report for an invoicing app with 38 pages</p>
+      <p class="report-top">Example report for an invoicing app with 38 pages</p>
       <div class="piles">
         <a href="#pile-confirmed" class="hot"><b>2</b>Confirmed</a>
         <a href="#pile-suspected" class="warm"><b>2</b>Suspected</a>
@@ -167,57 +167,60 @@
 
       <section class="pile" id="pile-confirmed" aria-label="Confirmed">
         <p class="pile-lead">It happened, and one of your rules forbids it.</p>
-        <div class="pr">
-          <div class="pr-main">
-            <div class="pr-head"><span class="tag">Proof</span><span class="pr-meta">Repeated on a fresh copy, same result</span></div>
-            <h3 class="pr-title">A user at company A can open company B&rsquo;s invoice</h3>
-            <ol class="proof">
-              <li>Company B creates invoice 42.</li>
-              <li>A user at company A signs in and opens <code>/invoices/42</code>.</li>
-              <li>The app answers 200 and shows the invoice.</li>
-            </ol>
-            <p class="rule"><b>Your rule</b>A customer never sees another company&rsquo;s invoices.</p>
-          </div>
-          <div class="pr-main">
-            <div class="pr-head"><span class="tag">Draft pull request</span><span class="pr-meta">Opened by p.ause &middot; 1 file changed</span></div>
-            <h3 class="pr-title">Check the company before returning an invoice</h3>
-            <pre class="pr-diff"><code><span class="del">- Invoice.get(id=invoice_id)</span><span class="add">+ Invoice.get(id=invoice_id, company=user.company)</span></code></pre>
-            <ul class="pr-checks">
-              <li class="ok">Company A now gets &ldquo;not found&rdquo;</li>
-              <li class="ok">Company B still opens its own invoice</li>
-              <li class="ok">All other attempts and your own tests pass</li>
-              <li class="wait">Waiting for your review</li>
-            </ul>
-          </div>
-        </div>
         <ul class="finds">
-        <li><h4>An ordinary user can make someone an admin</h4><code>PUT /companies/&#123;id&#125;/users/&#123;id&#125;/role</code><p>Your rule: only an admin can give out the admin role. The fix is in its own draft pull request.</p></li>
+          <li><details>
+            <summary>A user at company A can open company B&rsquo;s invoice<span>See the proof and the fix</span></summary>
+            <div class="leak-more">
+              <ol class="proof">
+                <li>Company B creates invoice 42.</li>
+                <li>A user at company A opens it.</li>
+                <li>The app shows it. On a fresh copy, it happens again.</li>
+              </ol>
+              <div>
+                <pre class="pr-diff"><code><span class="del">- Invoice.get(id=invoice_id)</span><span class="add">+ Invoice.get(id=invoice_id, company=user.company)</span></code></pre>
+                <p>Company B still opens its own invoice, and the draft pull request waits for your review.</p>
+              </div>
+            </div>
+          </details></li>
+          <li><details>
+            <summary>An ordinary user can make someone an admin<span>See the proof and the fix</span></summary>
+            <div class="leak-more">
+              <ol class="proof">
+                <li>An ordinary user at company B signs in.</li>
+                <li>They give a colleague the admin role.</li>
+                <li>The app saves it. On a fresh copy, it happens again.</li>
+              </ol>
+              <div>
+                <pre class="pr-diff"><code><span class="add">+ require_admin(user, company)</span><span class="ctx">  member.role = new_role</span></code></pre>
+                <p>Admins can still give out the role, and the draft pull request waits for your review.</p>
+              </div>
+            </div>
+          </details></li>
         </ul>
       </section>
 
       <section class="pile" id="pile-suspected" aria-label="Suspected">
         <p class="pile-lead">Something points to a leak, and one piece of proof is missing.</p>
         <ul class="finds">
-        <li><h4>Every customer can see the list of company names</h4><code>GET /companies</code><p>One question for you: are company names meant to be visible to all customers?</p></li>
-        <li><h4>Invoice attachments may skip the company check</h4><code>GET /attachments/&#123;id&#125;</code><p>The code has no check here, and the attempt stopped because no attachment could be created.</p></li>
+          <li><h3>Every customer can see the list of company names</h3><p>Is that intended?</p></li>
+          <li><h3>Invoice attachments may skip the company check</h3><p>No attachment could be created to try it.</p></li>
         </ul>
       </section>
 
       <section class="pile" id="pile-tried" aria-label="Tried, no leak seen">
-        <p class="pile-lead">Each kind of person tried these pages and was refused, or saw only what your rules allow.</p>
+        <p class="pile-lead">Everyone tried these pages and got only what your rules allow.</p>
         <ul class="finds">
-        <li><h4>Delete an invoice</h4><code>DELETE /invoices/&#123;id&#125;</code><p>Only the admin at company B could.</p></li>
-        <li><h4>Export a company&rsquo;s customers</h4><code>GET /companies/&#123;id&#125;/customers.csv</code><p>Only the two people at company B could.</p></li>
-        <li><h4>Remove someone from a company</h4><code>DELETE /companies/&#123;id&#125;/users/&#123;id&#125;</code><p>Only the admin at company B could.</p></li>
-        <li><h4>And 29 more pages</h4><p>The full list shows every page, every person and every answer.</p></li>
+          <li><h3>Delete an invoice</h3><p>Only the admin at company B could.</p></li>
+          <li><h3>Export a company&rsquo;s customers</h3><p>Only the two people at company B could.</p></li>
+          <li><h3>And 30 more pages</h3></li>
         </ul>
       </section>
 
       <section class="pile" id="pile-unchecked" aria-label="Not checked">
-        <p class="pile-lead">p.ause couldn&rsquo;t try these pages, and says why, so you can test them another way.</p>
+        <p class="pile-lead">p.ause says why, so you can test these pages another way.</p>
         <ul class="finds">
-        <li><h4>Payment notice from the bank</h4><code>POST /webhooks/bank</code><p>Needs a message signed by your bank.</p></li>
-        <li><h4>Yearly report</h4><code>GET /reports/yearly</code><p>Took longer than the time limit you set.</p></li>
+          <li><h3>Payment notice from the bank</h3><p>Needs a message signed by your bank.</p></li>
+          <li><h3>Yearly report</h3><p>Took longer than the time limit you set.</p></li>
         </ul>
       </section>
     </div>
@@ -226,15 +229,14 @@
   <section id="control" class="block reveal">
     <div class="head">
       <h2>You decide what p.ause may do with your code.</h2>
-      <p>An administrator of the repository decides once. Cancel whenever you like: checks stop and the stored code is deleted.</p>
+      <p>An administrator of the repository decides once, with four switches. Cancel whenever you like: checks stop and the stored code is deleted.</p>
     </div>
     <ul class="switches">
-      <li class="on"><i aria-hidden="true"></i><h3>Read the code</h3><span>On</span><p>Only the repositories you pick.</p></li>
-      <li><i aria-hidden="true"></i><h3>Run it in a sealed copy</h3><span>Off</span><p>No internet, and the copy is thrown away after each check.</p></li>
-      <li><i aria-hidden="true"></i><h3>Use an outside AI model</h3><span>Off</span><p>Parts of the code go to one provider you know by name, with passwords and keys removed first.</p></li>
-      <li><i aria-hidden="true"></i><h3>Propose fixes on GitHub</h3><span>Off</span><p>While this is off, you receive fixes as a file.</p></li>
+      <li class="on"><canvas data-room="read" width="48" height="34" aria-hidden="true"></canvas><h3><i aria-hidden="true"></i>Read the code</h3><p>Only the repositories you pick.</p></li>
+      <li><canvas data-room="run" width="48" height="34" aria-hidden="true"></canvas><h3><i aria-hidden="true"></i>Run it in a sealed copy</h3><p>No internet, and the copy is thrown away after each check.</p></li>
+      <li><canvas data-room="ai" width="48" height="34" aria-hidden="true"></canvas><h3><i aria-hidden="true"></i>Use an outside AI model</h3><p>From one company you know by name. Passwords and keys are removed first.</p></li>
+      <li><canvas data-room="fix" width="48" height="34" aria-hidden="true"></canvas><h3><i aria-hidden="true"></i>Propose fixes on GitHub</h3><p>Always as a draft pull request.</p></li>
     </ul>
-    <p class="note">Every approval, change and cancellation is recorded with a name and a time, and you can download the list.</p>
   </section>
 
   <section id="principles" class="block reveal">

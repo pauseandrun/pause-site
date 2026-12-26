@@ -537,6 +537,119 @@
     show(0);
   }
 
+  /* ---------- the switches: each lights a room, and the line below says what you get ---------- */
+  const MINI = ['.hh.', '.ff.', 'bbbb', 'bbbb', '.ll.', '.l.l'];
+  const bot = ({ rect, set }, x, y, c, d, f) => {
+    rect(x + 7, y - 2, 2, 1, f % 12 < 6 ? '#e3c46b' : d); rect(x + 7, y - 1, 2, 2, d);
+    rect(x + 3, y + 1, 10, 7, c); rect(x + 5, y + 3, 2, 2, INK); rect(x + 9, y + 3, 2, 2, INK); rect(x + 6, y + 6, 4, 1, d);
+    rect(x + 6, y + 8, 4, 1, d); rect(x + 3, y + 9, 10, 6, c); rect(x + 1, y + 9, 2, 4, d); rect(x + 13, y + 9, 2, 4, d);
+    set(x + 7, y + 11, '#f4ead8'); set(x + 8, y + 11, '#f4ead8');
+  };
+  const ROOMS = {
+    // p.ause reads the code, line by line
+    read: (p, f, on) => {
+      bot(p, 3, 12, '#e0956f', '#b5523a', on ? f : 9);
+      p.rect(2, 25, 18, 1, '#7a5440'); p.rect(3, 26, 1, 4, '#5a3e36'); p.rect(18, 26, 1, 4, '#5a3e36');
+      p.rect(24, 6, 19, 20, '#fffaf0'); p.rect(24, 6, 19, 2, A);
+      const line = on ? Math.floor(f / 4) % 7 : -1;
+      [12, 9, 13, 7, 11, 13, 8].forEach((w, i) => {
+        if (i === line) p.rect(25, 9 + i * 2, 17, 2, '#f2d48a');
+        p.rect(26 + (i % 3), 10 + i * 2, w, 1, i === 3 ? '#b5523a' : '#8a7768');
+      });
+    },
+    // made-up people try the app inside a sealed glass box
+    run: (p, f, on) => {
+      p.rect(6, 9, 36, 20, '#dfe9e6'); p.rect(6, 8, 36, 1, INK); p.rect(6, 29, 36, 1, INK); p.rect(5, 9, 1, 20, INK); p.rect(42, 9, 1, 20, INK);
+      p.rect(9, 11, 1, 6, '#fffaf0'); p.rect(11, 11, 1, 3, '#fffaf0');
+      p.rect(21, 5, 6, 1, INK); p.rect(21, 6, 1, 2, INK); p.rect(26, 6, 1, 2, INK);
+      p.rect(31, 14, 9, 15, INK); [16, 20, 24].forEach((y, i) => { p.rect(33, y, 5, 2, '#5e4f4a'); p.set(37, y, on && f % 9 === i * 3 ? '#e3c46b' : '#8fd0a6'); });
+      [[9, '#8a7768', '#a8987e'], [16, '#2f2622', A], [23, '#6b3f2e', B]].forEach(([x, h, b], i) => {
+        const up = on && Math.floor(f / 5) % 4 === i ? 2 : 0;
+        p.sprite(x, 23 - up, MINI, { h, f: SKIN, b, l: INK });
+      });
+    },
+    // an outside model gets a page with the secrets blacked out
+    ai: (p, f, on) => {
+      p.rect(24, 4, 20, 22, '#5a3e36'); p.rect(25, 5, 18, 20, '#b9d0d6'); p.rect(25, 19, 18, 6, '#9fb9a0');
+      bot(p, 26, 11, '#8fa5ae', '#4f6d7a', on ? f : 9);
+      p.rect(23, 26, 22, 2, '#7a5440');
+      const x = on ? 4 + [0, 1, 2, 2, 2, 1][Math.floor(f / 4) % 6] : 4;
+      p.rect(x, 10, 15, 17, '#fffaf0'); p.rect(x + 2, 12, 9, 1, '#8a7768'); p.rect(x + 2, 15, 3, 1, '#8a7768'); p.rect(x + 6, 14, 7, 3, INK);
+      p.rect(x + 2, 18, 11, 1, '#8a7768'); p.rect(x + 2, 20, 6, 3, INK); p.rect(x + 9, 21, 3, 1, '#8a7768'); p.rect(x + 2, 24, 8, 1, '#8a7768');
+    },
+    // the change waits on the board, and a person decides
+    fix: (p, f, on) => {
+      p.rect(4, 6, 24, 19, '#7a5440'); p.rect(5, 7, 22, 17, '#fffaf0');
+      p.rect(7, 9, 2, 2, INK); p.rect(7, 11, 1, 8, INK); p.rect(7, 19, 2, 2, INK); p.rect(8, 14, 3, 1, OK); p.rect(11, 12, 2, 2, OK);
+      p.rect(15, 11, 10, 2, '#e5b7a8'); p.rect(15, 14, 10, 2, '#b7cfa8'); p.rect(15, 18, 7, 1, '#c3b39b'); p.rect(15, 20, 9, 1, '#c3b39b');
+      p.rect(6, 25, 1, 5, '#5a3e36'); p.rect(25, 25, 1, 5, '#5a3e36');
+      const me = at(p, 28, 7);
+      PEOPLE.member(me, f);
+      if (on) blink(me, 2, f);
+    }
+  };
+  const mix = (hex, k) => { // towards night, for a room with the light off
+    const n = parseInt(hex.slice(1), 16), night = [47, 38, 40];
+    return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * (1 - k) + night[i] * k)).join(',') + ')';
+  };
+  const switches = [...document.querySelectorAll('.switches li')];
+  if (switches.length === 4) {
+    const on = { read: true, run: false, ai: false, fix: false };
+    const canvases = switches.map((li) => li.querySelector('canvas'));
+    const draw = (f) => canvases.forEach((c, i) => {
+      const name = c.dataset.room, lit = on[name];
+      const g = makeGrid(48, 34), p = painter(g);
+      p.rect(0, 0, 48, 34, '#ead9b8');
+      if (lit) for (let y = 5; y < 30; y++) { // light from the lamp
+        const half = 5 + Math.floor((y - 5) * 0.8);
+        p.rect(24 - half, y, half * 2, 1, '#f3e6c9');
+      }
+      p.rect(0, 29, 48, 4, '#cdb48a');
+      for (let x = 0; x < 48; x += 6) p.rect(x, 29, 1, 4, '#bfa57a');
+      ROOMS[name](p, f + i * 7, lit);
+      p.rect(23, 0, 2, 2, INK); p.rect(21, 2, 6, 1, INK); p.rect(22, 3, 4, 1, lit ? '#ffe08a' : '#8a7768');
+      if (!lit) g.forEach((row) => row.forEach((v, x) => { if (v) row[x] = mix(v, 0.74); }));
+      p.rect(0, 0, 48, 1, INK); p.rect(0, 33, 48, 1, INK); p.rect(0, 0, 1, 34, INK); p.rect(47, 0, 1, 34, INK);
+      paint(c.getContext('2d'), g);
+    });
+    const outcome = document.createElement('p');
+    outcome.className = 'outcome';
+    outcome.setAttribute('aria-live', 'polite');
+    document.querySelector('.switches').after(outcome);
+    const words = () => {
+      if (!on.read) return 'p.ause can\u2019t see your code, so nothing happens.';
+      const ai = on.ai ? ' An outside model helps to look.' : '';
+      if (!on.run) return 'You get a list of places worth checking. Nothing is confirmed, because nobody has tried them yet' + (on.fix ? ', and there is no tested fix to propose.' : '.') + ai;
+      return 'You get the leaks that really happened, each with its proof and a tested fix. ' + (on.fix ? 'Each fix waits as a draft pull request until your team approves it.' : 'Each fix comes as a file.') + ai;
+    };
+    const buttons = switches.map((li, i) => {
+      const name = canvases[i].dataset.room, h = li.querySelector('h3');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'switch');
+      const label = document.createElement('span');
+      label.className = 'name';
+      label.append(...h.childNodes);
+      b.append(canvases[i], label);
+      h.replaceWith(b);
+      b.addEventListener('click', () => {
+        on[name] = !on[name];
+        if (name !== 'read' && on[name]) on.read = true; // everything else needs reading
+        if (!on.read) on.run = on.ai = on.fix = false;
+        update();
+      });
+      return b;
+    });
+    const update = () => {
+      switches.forEach((li, i) => { const v = on[canvases[i].dataset.room]; li.classList.toggle('on', v); buttons[i].setAttribute('aria-checked', String(v)); });
+      outcome.textContent = words();
+      draw(1);
+    };
+    update();
+    let last = -1;
+    loop(document.querySelector('.switches'), (t) => { const f = Math.floor(t / 125); if (f !== last) { last = f; draw(f); } });
+  }
+
   /* ---------- reveal on scroll ---------- */
   const reveal = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
