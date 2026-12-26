@@ -85,47 +85,40 @@
   </section>
 
   <section id="problem" class="block reveal">
-    <div class="gate-track">
-      <div class="stage">
-        <div class="head">
-          <h2>One missing check, and your app says yes when it should say no.</h2>
-          <p>A missing check is easy to overlook, because nothing looks broken.</p>
-        </div>
-        <figure class="gate">
-          <figcaption><p>p.ause finds the missing check.<br>You approve the fix.</p><span>Your app</span></figcaption>
-          <ul>
-            <li>
-              <p class="q"><small>Customer at company A</small>Show me company B&rsquo;s invoice.</p>
-              <span class="wire" aria-hidden="true"><code>GET /invoices/42</code></span>
-              <canvas width="40" height="22" aria-hidden="true"></canvas>
-              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="404"></code></span>
-              <div class="a"><p class="yes"><b>Yes.</b>Here is company B&rsquo;s invoice.</p><p class="no"><b>No.</b>That invoice isn&rsquo;t yours.</p></div>
-            </li>
-            <li>
-              <p class="q"><small>Team member</small>Make me an admin.</p>
-              <span class="wire" aria-hidden="true"><code>PATCH /me</code></span>
-              <canvas width="40" height="22" aria-hidden="true"></canvas>
-              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
-              <div class="a"><p class="yes"><b>Yes.</b>You are an admin now.</p><p class="no"><b>No.</b>Only an admin can do that.</p></div>
-            </li>
-            <li>
-              <p class="q"><small>Visitor, not signed in</small>Give me the customer list.</p>
-              <span class="wire" aria-hidden="true"><code>GET /customers</code></span>
-              <canvas width="40" height="22" aria-hidden="true"></canvas>
-              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="401"></code></span>
-              <div class="a"><p class="yes"><b>Yes.</b>Here is every customer.</p><p class="no"><b>No.</b>Sign in first.</p></div>
-            </li>
-            <li>
-              <p class="q"><small>Former employee</small>Open last quarter&rsquo;s report.</p>
-              <span class="wire" aria-hidden="true"><code>GET /reports/q4</code></span>
-              <canvas width="40" height="22" aria-hidden="true"></canvas>
-              <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
-              <div class="a"><p class="yes"><b>Yes.</b>Here is the report.</p><p class="no"><b>No.</b>You left the team.</p></div>
-            </li>
-          </ul>
-        </figure>
-      </div>
-    </div>
+    <h2>p.ause finds the missing check. <br>You approve the fix.</h2>
+    <figure class="gate">
+      <figcaption>Your app</figcaption>
+      <ul>
+        <li>
+          <p class="q"><small>Customer at company A</small>Show me company B&rsquo;s invoice.</p>
+          <span class="wire" aria-hidden="true"><code>GET /invoices/42</code></span>
+          <canvas width="40" height="22" aria-hidden="true"></canvas>
+          <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="404"></code></span>
+          <div class="a"><p class="yes"><b>Yes.</b>Here is company B&rsquo;s invoice.</p><p class="no"><b>No.</b>That invoice isn&rsquo;t yours.</p></div>
+        </li>
+        <li>
+          <p class="q"><small>Team member</small>Make me an admin.</p>
+          <span class="wire" aria-hidden="true"><code>PATCH /me</code></span>
+          <canvas width="40" height="22" aria-hidden="true"></canvas>
+          <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
+          <div class="a"><p class="yes"><b>Yes.</b>You are an admin now.</p><p class="no"><b>No.</b>Only an admin can do that.</p></div>
+        </li>
+        <li>
+          <p class="q"><small>Visitor, not signed in</small>Give me the customer list.</p>
+          <span class="wire" aria-hidden="true"><code>GET /customers</code></span>
+          <canvas width="40" height="22" aria-hidden="true"></canvas>
+          <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="401"></code></span>
+          <div class="a"><p class="yes"><b>Yes.</b>Here is every customer.</p><p class="no"><b>No.</b>Sign in first.</p></div>
+        </li>
+        <li>
+          <p class="q"><small>Former employee</small>Open last quarter&rsquo;s report.</p>
+          <span class="wire" aria-hidden="true"><code>GET /reports/q4</code></span>
+          <canvas width="40" height="22" aria-hidden="true"></canvas>
+          <span class="wire out" aria-hidden="true"><code data-open="200" data-shut="403"></code></span>
+          <div class="a"><p class="yes"><b>Yes.</b>Here is the report.</p><p class="no"><b>No.</b>You left the team.</p></div>
+        </li>
+      </ul>
+    </figure>
   </section>
 
   <section id="how" class="block reveal">
@@ -196,7 +189,7 @@
     </ul>
   </section>
 
-  <section id="contact" class="block cta reveal">
+  <section id="contact" class="block cta">
     <h2>Who can do what in your app?</h2>
     <div>
       <p>Tell us about your product, and we&rsquo;ll show you how p.ause checks it.</p>

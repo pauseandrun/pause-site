@@ -19,7 +19,7 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+html { overflow-anchor: none; scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; text-rendering: optimizeLegibility; }
 a { color: inherit; text-underline-offset: 3px; }
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
@@ -202,17 +202,17 @@ html:not(.js) :is(.tries canvas, .switches canvas, .ending) { display: none; }
 @media (max-width: 860px) { .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .switches h3, .switches .name { flex-direction: column; align-items: flex-start; gap: 10px; font-size: 16px; } .switches p { min-height: 9.6em; margin-right: 14px; font-size: 14px; } }
 
-/* the problem: four requests, one app. Scrolling puts the missing checks back */
+/* the problem: four requests, one app. The missing checks are put back */
 .gate { padding: clamp(18px, 3vw, 32px); background: var(--panel); border-top: 2px solid var(--ink); }
 .pinned > :last-child { position: sticky; top: var(--top, 88px); }
 .stage .head { margin-bottom: clamp(24px, 3vw, 40px); }
-.pinned::after { content: ""; display: block; height: 80vh; }
-.scan-track.pinned::after, .scan-track .pinned::after { height: 130vh; }
+.pinned::after { content: ""; display: block; height: 130vh; }
 .gate ul { list-style: none; margin: 0; padding: 0; }
 .gate figcaption, .gate li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, .5fr) 160px minmax(48px, .5fr) minmax(0, 1fr); align-items: center; }
-.gate figcaption { align-items: end; margin-bottom: 14px; }
-.gate figcaption p { grid-column: 1 / 3; max-width: 17em; padding-right: 24px; font-size: clamp(19px, 2vw, 24px); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
-.gate figcaption span { grid-column: 3; text-align: center; font-size: 15px; font-weight: 500; }
+.gate figcaption { margin-bottom: 14px; }
+.gate figcaption { font-size: 15px; font-weight: 500; text-align: center; }
+.gate figcaption::before { content: ""; grid-column: 1 / 3; }
+#problem h2 { margin-bottom: clamp(28px, 3.4vw, 44px); }
 .gate li > * { transition: opacity .2s; }
 .gate canvas { align-self: stretch; width: 100%; height: 100%; aspect-ratio: 40 / 22; object-fit: contain; background: var(--ink); }
 .gate:not(.live) .a { padding-block: 14px; }
@@ -238,9 +238,7 @@ html:not(.js) :is(.tries canvas, .switches canvas, .ending) { display: none; }
 }
 @media (max-width: 1080px) {
   .gate figcaption, .gate li { grid-template-columns: 80px minmax(0, 1fr); column-gap: 18px; }
-  .gate figcaption { row-gap: 14px; }
-  .gate figcaption p { grid-column: 1 / -1; padding: 0; }
-  .gate figcaption span { grid-column: 1; }
+  .gate figcaption::before { display: none; }
   .gate .wire { display: none; }
   .gate canvas { grid-area: 1 / 1 / 3 / 2; }
   .gate .q { grid-area: 1 / 2; padding: 10px 0 0; }
@@ -249,7 +247,7 @@ html:not(.js) :is(.tries canvas, .switches canvas, .ending) { display: none; }
   .gate b { padding: 5px 10px; font-size: 15px; }
   .gate .a p { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; }
 }
-@media (max-width: 400px) { .gate figcaption p { font-size: 17px; } }
+
 
 /* reveal on scroll */
 .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
