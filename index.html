@@ -89,17 +89,15 @@
       <h2>One missing check, and your app says yes when it should say no.</h2>
       <p>A missing check is easy to overlook, because nothing looks broken.</p>
     </div>
-    <ul class="cases">
-      <li>See another customer&rsquo;s data</li>
-      <li>Read a colleague&rsquo;s private file</li>
-      <li>Delete without permission</li>
-      <li>Become an admin</li>
-      <li>Get in without signing in</li>
-      <li>Keep access after leaving</li>
+    <ul class="people" aria-label="Who is asking">
+      <li><q>Show me another company&rsquo;s invoice.</q><canvas data-person="customer" width="48" height="33" aria-hidden="true"></canvas><b>Customer</b></li>
+      <li><q>Make me an admin.</q><canvas data-person="member" width="48" height="33" aria-hidden="true"></canvas><b>Team member</b></li>
+      <li><q>Give me the customer list.</q><canvas data-person="visitor" width="48" height="33" aria-hidden="true"></canvas><b>Visitor, not signed in</b></li>
+      <li><q>Open that report from my old job.</q><canvas data-person="leaver" width="48" height="33" aria-hidden="true"></canvas><b>Former employee</b></li>
     </ul>
     <div class="flows">
       <figure class="flow bad">
-        <figcaption><span class="tag">Broken</span>With the check missing</figcaption>
+        <figcaption><b class="say">Yes.</b>With the check missing</figcaption>
         <div class="track">
           <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
           <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back hot">200 &middot; Company B&rsquo;s invoice</code></div>
@@ -109,7 +107,7 @@
         </div>
       </figure>
       <figure class="flow good">
-        <figcaption><span class="tag">Fixed</span>With p.ause</figcaption>
+        <figcaption><b class="say">No.</b>With p.ause</figcaption>
         <div class="track">
           <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
           <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back cool">404 &middot; Not found</code></div>

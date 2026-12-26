@@ -147,7 +147,7 @@
   }
 
   /* ---------- the request flow ---------- */
-  const A = '#4f6d7a', B = '#c8743f', OK = '#5f8a4e', INK = '#3b2f2f';
+  const A = '#4f6d7a', B = '#c8743f', OK = '#557d45', INK = '#3b2f2f';
   const human = (hair, shirt) => ({ rect, set }) => {
     rect(5, 1, 6, 2, hair); rect(4, 2, 8, 2, hair);
     rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
@@ -225,47 +225,115 @@
     paint(c.getContext('2d'), g);
   });
 
-  /* ---------- the problem: one diagram, six ways it goes wrong ---------- */
-  /* who, sprite, request, [leak answer, query, row], [fixed answer, query, row]; same order as .cases in the HTML */
-  const CASES = [
-    ['Customer at company A', 'user', 'GET /invoices/42', ['200 \u00b7 Company B\u2019s invoice', 'where id = 42', 'B\u2019s row'], ['404 \u00b7 Not found', 'where id = 42 and company = A', 'no match']],
-    ['Employee', 'user', 'GET /payslips/7', ['200 \u00b7 A colleague\u2019s payslip', 'where id = 7', 'the colleague\u2019s row'], ['404 \u00b7 Not found', 'where id = 7 and employee = me', 'no match']],
-    ['Member who may only read', 'user', 'DELETE /projects/9', ['200 \u00b7 Project deleted', 'delete where id = 9', '1 row gone'], ['403 \u00b7 Not allowed', 'role in project 9?', 'reader']],
-    ['Ordinary member', 'user', 'PATCH /me role=admin', ['200 \u00b7 You are an admin', 'set role = admin', 'saved'], ['403 \u00b7 Not allowed', 'role of this user?', 'member']],
-    ['Visitor, signed out', 'visitor', 'GET /customers.csv', ['200 \u00b7 Every customer', 'select all customers', '1,204 rows'], ['401 \u00b7 Sign in first', 'who is asking?', 'nobody']],
-    ['Former employee', 'user', 'GET /reports/q4', ['200 \u00b7 Internal report', 'where id = q4', 'the report'], ['403 \u00b7 Not allowed', 'still on the team?', 'no']]
+  /* ---------- the problem: four people ask, the app answers ---------- */
+  /* One 16 x 24 figure each, feet on row 23. f counts frames, 8 a second, for the small idle movements. */
+  const legs = ({ rect }, trousers) => {
+    rect(4, 15, 8, 2, trousers); rect(4, 17, 3, 5, trousers); rect(9, 17, 3, 5, trousers);
+    rect(3, 22, 4, 2, INK); rect(9, 22, 4, 2, INK);
+  };
+  const SKIN = '#f0c9a8';
+  const PEOPLE = {
+    // reads a phone that lights up now and then
+    customer: (p, f) => {
+      legs(p, '#8a7768'); human('#2f2622', A)(p);
+      p.rect(12, 10, 3, 4, INK); p.rect(13, 11, 1, 2, f % 40 < 12 ? '#8fd0a6' : '#8fb3c2'); p.set(12, 13, SKIN);
+      p.rect(-3, 17, 5, 5, '#7a5440'); p.rect(-2, 16, 3, 1, '#5a3e36'); p.rect(-1, 19, 1, 1, '#e3c46b');
+    },
+    // wears a staff card and holds a coffee
+    member: (p, f) => {
+      legs(p, A); human('#6b3f2e', B)(p);
+      p.set(6, 9, INK); p.set(9, 9, INK); p.set(7, 10, INK); p.set(8, 10, INK); p.rect(7, 11, 2, 3, '#f4ead8'); p.set(7, 12, A);
+      p.rect(13, 10, 3, 4, A); p.set(16, 11, A); p.set(16, 12, A); p.set(13, 13, SKIN); p.set(13, 12, SKIN);
+      const s = f % 16 < 8; p.set(s ? 14 : 15, 8, '#cdbd9f'); p.set(s ? 15 : 14, 7, '#cdbd9f');
+    },
+    // looks around, a hand on a rolling suitcase
+    visitor: (p, f) => {
+      legs(p, '#5e4f4a'); human('#8a7768', '#a8987e')(p);
+      const look = f % 56;
+      if (look > 30) { p.rect(6, 5, 4, 1, SKIN); const d = look < 43 ? -1 : 1; p.set(6 + d, 5, INK); p.set(9 + d, 5, INK); }
+      p.rect(3, 9, 10, 1, '#a8553f'); p.rect(4, 10, 2, 3, '#a8553f');
+      p.rect(15, 12, 1, 5, '#6f6158'); p.rect(14, 12, 3, 1, '#6f6158'); p.rect(13, 16, 6, 6, '#c8743f'); p.rect(15, 16, 1, 6, '#a8553f'); p.set(14, 22, INK); p.set(17, 22, INK);
+      p.set(13, 13, SKIN);
+    },
+    // carries a box with the desk plant
+    leaver: (p, f) => {
+      legs(p, '#4a4a52'); human('#b9a48c', '#7d8a6a')(p);
+      const w = f % 24 < 12 ? 0 : 1;
+      p.rect(11, 8, 1, 3, '#5f8a4e'); p.rect(10 + w, 6, 2, 2, '#5f8a4e'); p.rect(12 + w, 7, 2, 2, '#7ba566');
+      p.rect(4, 8, 3, 3, '#7a5440'); p.set(5, 9, '#f4ead8');
+      p.rect(2, 11, 12, 6, '#c9a06f'); p.rect(2, 11, 12, 1, '#dcb988'); p.rect(6, 13, 4, 1, '#a37d50');
+      p.rect(1, 13, 2, 2, SKIN); p.rect(13, 13, 2, 2, SKIN);
+    }
+  };
+  /* The same figure can be drawn anywhere, so the diagram below shows the person who was picked. */
+  const at = ({ set, rect }, x, y) => ({ set: (i, j, c) => set(x + i, y + j, c), rect: (i, j, w, h, c) => rect(x + i, y + j, w, h, c) });
+  const SLEEVE = { customer: A, member: B, visitor: '#a8987e', leaver: '#7d8a6a' };
+  const drawPerson = (canvas, i, f, step, wave) => {
+    const g = makeGrid(48, 33);
+    const p = painter(g);
+    p.rect(0, 23, 48, 8, '#dccbaa');
+    for (let x = 0; x < 48; x += 6) p.rect(x, 23, 1, 8, '#d0bd99');
+    p.rect(0, 31, 48, 2, '#ab9d87');
+    const y = 2 + step;
+    p.rect(17, y + 23, 15, 2, '#c4b08b');
+    const me = at(p, 16, y);
+    PEOPLE[canvas.dataset.person](me, f);
+    if ((f + i * 9) % 34 === 0) { me.set(6, 5, '#d9ae8b'); me.set(9, 5, '#d9ae8b'); me.set(5, 5, SKIN); me.set(7, 5, SKIN); me.set(8, 5, SKIN); me.set(10, 5, SKIN); }
+    if (wave) { const k = f % 4 < 2 ? 0 : 1; if (canvas.dataset.person === 'leaver') { me.rect(1, 13, 1, 2, null); me.rect(2, 13, 1, 2, '#c9a06f'); } me.rect(1, 6, 1, 5, SLEEVE[canvas.dataset.person]); me.rect(0 + k, 4, 2, 2, SKIN); }
+    paint(canvas.getContext('2d'), g);
+  };
+
+  /* who, request, [leak answer, query, row], [fixed answer, query, row]; same order as .people in the HTML */
+  const ASKS = [
+    ['Customer at company A', 'GET /invoices/42', ['200 \u00b7 Company B\u2019s invoice', 'where id = 42', 'B\u2019s row'], ['404 \u00b7 Not found', 'where id = 42 and company = A', 'no match']],
+    ['Team member', 'PATCH /me role=admin', ['200 \u00b7 You are an admin', 'set role = admin', 'saved'], ['403 \u00b7 Not allowed', 'role of this user?', 'member']],
+    ['Visitor, not signed in', 'GET /customers.csv', ['200 \u00b7 Every customer', 'select all customers', '1,204 rows'], ['401 \u00b7 Sign in first', 'who is asking?', 'nobody']],
+    ['Former employee', 'GET /reports/q4', ['200 \u00b7 Internal report', 'where id = q4', 'the report'], ['403 \u00b7 Not allowed', 'still on the team?', 'no']]
   ];
-  const cases = document.querySelectorAll('.cases li');
+  const people = [...document.querySelectorAll('.people li')];
   const sides = document.querySelectorAll('.flow');
-  if (cases.length === CASES.length && sides.length === 2) {
+  const flows = document.querySelector('.flows');
+  if (people.length === ASKS.length && sides.length === 2) {
+    let picked = 0, hovered = -1, onScreen = false;
+    const canvases = people.map((li) => li.querySelector('canvas'));
+    const steps = [3, 0, 0, 0]; // how far forward each person stands, one pixel a frame
+    const draw = (f) => canvases.forEach((c, i) => {
+      const goal = i === picked ? 3 : 0;
+      steps[i] = reduce ? goal : steps[i] + Math.sign(goal - steps[i]);
+      drawPerson(c, i, f, steps[i], i === hovered && i !== picked);
+    });
+    const buttons = people.map((li, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.append(...li.childNodes);
+      li.append(b);
+      b.addEventListener('click', () => pick(i));
+      b.addEventListener('pointerenter', () => { hovered = i; });
+      b.addEventListener('pointerleave', () => { hovered = -1; });
+      return b;
+    });
+    const play = () => { flows.classList.remove('run'); void flows.offsetWidth; flows.classList.toggle('run', onScreen && !reduce); };
     const pick = (n) => {
-      const [who, sprite, request, ...answers] = CASES[n];
-      cases.forEach((li, i) => li.firstChild.setAttribute('aria-pressed', String(i === n)));
+      picked = n;
+      const [who, request, ...answers] = ASKS[n];
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+      draw(1);
       sides.forEach((side, k) => {
         const [answer, query, row] = answers[k];
         const node = side.querySelector('.node');
-        const g = makeGrid(16, 16);
-        NODES[sprite](painter(g));
+        const g = makeGrid(16, 15);
+        PEOPLE[canvases[n].dataset.person](painter(g), 1);
         paint(node.querySelector('canvas').getContext('2d'), g);
         node.querySelector('span').textContent = who;
         const text = [request, answer, query, row];
         side.querySelectorAll('.msg').forEach((m, i) => { m.textContent = text[i]; });
       });
+      play(); // the request sets off again, from the new person
     };
-    cases.forEach((li, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = li.textContent;
-      b.addEventListener('click', () => pick(i));
-      li.replaceChildren(b);
-    });
     pick(0);
-  }
-
-  /* Animate the request only while the diagram is on screen. */
-  const flows = document.querySelector('.flows');
-  if (flows && !reduce) {
-    new IntersectionObserver(([e]) => flows.classList.toggle('run', e.isIntersecting)).observe(flows);
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; play(); }).observe(flows);
+    let last = -1;
+    loop(document.querySelector('.people'), (t) => { const f = Math.floor(t / 125); if (f !== last) { last = f; draw(f); } });
   }
 
   /* ---------- step icons ---------- */

@@ -3,7 +3,7 @@
 Landing page for p.ause at https://pauseand.run, served by GitHub Pages from the `main` branch root.
 
 - `index.html`, `machi.css`, `machi.js`: the page (the "Machi" design; pixel scenes are drawn on `<canvas>` by `machi.js`). No build step.
-- The six cases in "The problem" are listed in `index.html` (`.cases`) and drawn by `machi.js` (`CASES`), in the same order.
+- The four people in "The problem" are listed in `index.html` (`.people`). `machi.js` draws them (`PEOPLE`) and holds what each one asks (`ASKS`), in the same order.
 - The example table and the example report are invented and labelled "Example". Their numbers must add up (38 pages, 20 attempts).
 - `fonts/`: self-hosted Inter and JetBrains Mono (latin subset, SIL Open Font License; licence texts alongside). No third-party requests.
 - `og.png`: link-preview image (1200x630), a still of the daytime street scene.
