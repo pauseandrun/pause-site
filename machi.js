@@ -255,6 +255,12 @@
       p.rect(15, 12, 1, 5, '#6f6158'); p.rect(14, 12, 3, 1, '#6f6158'); p.rect(13, 16, 6, 6, '#c8743f'); p.rect(15, 16, 1, 6, '#a8553f'); p.set(14, 22, INK); p.set(17, 22, INK);
       p.set(13, 13, SKIN);
     },
+    // a badge and a striped tie
+    admin: (p) => {
+      legs(p, INK); human('#2f2622', B)(p);
+      p.rect(10, 11, 2, 3, '#f4ead8'); p.set(10, 12, INK);
+      p.rect(7, 9, 2, 6, INK); p.rect(7, 11, 2, 1, '#a8553f'); p.rect(7, 13, 2, 1, '#a8553f');
+    },
     // carries a box with the desk plant
     leaver: (p, f) => {
       legs(p, '#4a4a52'); human('#b9a48c', '#7d8a6a')(p);
@@ -267,7 +273,10 @@
   };
   /* The same figure can be drawn anywhere, so the diagram below shows the person who was picked. */
   const at = ({ set, rect }, x, y) => ({ set: (i, j, c) => set(x + i, y + j, c), rect: (i, j, w, h, c) => rect(x + i, y + j, w, h, c) });
-  const SLEEVE = { customer: A, member: B, visitor: '#a8987e', leaver: '#7d8a6a' };
+  const blink = (me, i, f) => {
+    if ((f + i * 9) % 34 === 0) { me.set(6, 5, '#d9ae8b'); me.set(9, 5, '#d9ae8b'); me.set(5, 5, SKIN); me.set(7, 5, SKIN); me.set(8, 5, SKIN); me.set(10, 5, SKIN); }
+  };
+  const SLEEVE = { customer: A, member: B, visitor: '#a8987e', leaver: '#7d8a6a', admin: B };
   const drawPerson = (canvas, i, f, step, wave) => {
     const g = makeGrid(48, 33);
     const p = painter(g);
@@ -278,7 +287,7 @@
     p.rect(17, y + 23, 15, 2, '#c4b08b');
     const me = at(p, 16, y);
     PEOPLE[canvas.dataset.person](me, f);
-    if ((f + i * 9) % 34 === 0) { me.set(6, 5, '#d9ae8b'); me.set(9, 5, '#d9ae8b'); me.set(5, 5, SKIN); me.set(7, 5, SKIN); me.set(8, 5, SKIN); me.set(10, 5, SKIN); }
+    blink(me, i, f);
     if (wave) { const k = f % 4 < 2 ? 0 : 1; if (canvas.dataset.person === 'leaver') { me.rect(1, 13, 1, 2, null); me.rect(2, 13, 1, 2, '#c9a06f'); } me.rect(1, 6, 1, 5, SLEEVE[canvas.dataset.person]); me.rect(0 + k, 4, 2, 2, SKIN); }
     paint(canvas.getContext('2d'), g);
   };
@@ -351,12 +360,152 @@
     paint(cv.getContext('2d'), g);
   });
 
-  /* ---------- the attempts table: cells appear one by one ---------- */
-  document.querySelectorAll('.tries tbody td').forEach((cell, i) => cell.style.setProperty('--i', i));
+  /* ---------- the attempts: hand out keys, let everyone try, see the leak closed ---------- */
+  const GOLD = '#c98f2c';
+  const FLOOR = { street: ['#d6c39e', '#c9b48c'], a: ['#93a9b2', '#839ba5'], b: ['#dba67f', '#cf956c'] };
+  const floor = (p, w, [tile, seam]) => {
+    p.rect(0, 25, w, 7, tile);
+    for (let x = 1; x < w; x += 6) p.rect(x, 25, 1, 7, seam);
+  };
+  const key = (p, x, y) => { // upright, held by the shaft
+    p.rect(x - 1, y, 3, 3, GOLD); p.set(x, y + 1, null);
+    p.rect(x, y + 3, 1, 4, GOLD); p.rect(x + 1, y + 5, 1, 1, GOLD);
+  };
   const tries = document.querySelector('.tries');
   if (tries) {
-    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { tries.classList.add('play'); seen.disconnect(); } }, { threshold: .35 });
-    seen.observe(tries);
+    const NAMES = ['The visitor', 'The user at company A', 'The user at company B', 'The admin at company B'];
+    const GROUND = ['street', 'a', 'b', 'b'];
+    const say = tries.querySelector('figcaption p');
+    const intro = say.textContent + ' Tap a person to give them a key, or to take it away.';
+    const rows = [...tries.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => ({
+      td, may: td.className === 'yes', opens: td.className !== 'no'
+    })));
+    const usual = rows[0].map((c) => c.may);
+    const heads = [...tries.querySelectorAll('thead th:not(.thing)')];
+    const canvases = heads.map((th) => th.querySelector('canvas'));
+    const hop = [0, 0, 0, 0], holds = [false, false, false, false];
+    let phase = 'ask', turn = 0, touched = false;
+
+    /* the people, standing above their own column */
+    const draw = (f) => canvases.forEach((c, i) => {
+      const g = makeGrid(32, 32), p = painter(g), who = c.dataset.who;
+      floor(p, 32, FLOOR[GROUND[i]]);
+      const y = 5 - hop[i];
+      if (hop[i]) hop[i] -= 1;
+      p.rect(9, 28, 15, 2, FLOOR[GROUND[i]][1]);
+      const me = at(p, 8, y);
+      PEOPLE[who](me, f);
+      blink(me, i, f);
+      if (rows[0][i].may) { me.rect(1, 6, 1, 5, SLEEVE[who]); key(me, 0, -4); me.rect(0, 2, 2, 2, SKIN); me.rect(1, 4, 1, 2, SLEEVE[who]); }
+      if (holds[i]) { me.rect(14, 6, 1, 5, SLEEVE[who]); me.rect(13, -4, 7, 8, '#fffaf0'); me.rect(13, -4, 7, 2, B); me.rect(14, -1, 5, 1, '#a8987e'); me.rect(14, 1, 3, 1, '#a8987e'); me.rect(14, 4, 2, 2, SKIN); }
+      paint(c.getContext('2d'), g);
+    });
+    const thing = tries.querySelector('[data-thing]');
+    const still = makeGrid(68, 32), sp = painter(still);
+    floor(sp, 68, FLOOR.b);
+    sp.rect(23, 28, 24, 2, FLOOR.b[1]);
+    sp.rect(24, 2, 20, 26, '#fffaf0'); sp.rect(24, 2, 20, 4, B); sp.rect(43, 6, 1, 22, '#e0d2b6');
+    ['#.#.###', '#.#...#', '###.###', '..#.#..', '..#.###'].forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') sp.rect(27 + x * 2, 8 + y * 2, 2, 2, INK); }));
+    [20, 22, 24].forEach((y, i) => sp.rect(27, y, [14, 11, 8][i], 1, '#c3b39b'));
+    paint(thing.getContext('2d'), still);
+
+    /* one cell: a key or none before anyone tries, the app's answer after */
+    const show = (cell, state) => {
+      const { td, may } = cell;
+      td.className = state;
+      td.replaceChildren();
+      const text = document.createElement('span');
+      if (state === 'ask' && may) {
+        const c = document.createElement('canvas');
+        c.width = 9; c.height = 5;
+        const g = makeGrid(9, 5), p = painter(g);
+        p.rect(0, 1, 3, 3, GOLD); p.set(1, 2, null); p.rect(3, 2, 5, 1, GOLD); p.set(5, 3, GOLD); p.set(7, 3, GOLD);
+        paint(c.getContext('2d'), g);
+        text.className = 'sr'; text.textContent = 'Has a key';
+        td.append(c, text);
+        return;
+      }
+      if (state !== 'ask') { const i = document.createElement('i'); i.setAttribute('aria-hidden', 'true'); td.append(i); }
+      text.textContent = { ask: 'No key', yes: 'Allowed', no: 'Refused', fixed: 'Refused', leak: 'Got in' }[state];
+      td.append(text);
+    };
+    const result = ({ may, opens }, fixed) => (!opens ? 'no' : may ? 'yes' : fixed ? 'fixed' : 'leak');
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn';
+    say.setAttribute('aria-live', 'polite');
+    tries.querySelector('figcaption').append(button);
+    const set = (next, label, text) => {
+      phase = next;
+      button.textContent = label;
+      button.setAttribute('aria-disabled', String(next === 'running'));
+      if (text) say.textContent = text;
+    };
+    const ask = () => {
+      turn += 1;
+      holds.fill(false);
+      rows.flat().forEach((c) => show(c, 'ask'));
+      heads.forEach((th, i) => th.firstChild.setAttribute('aria-pressed', String(rows[0][i].may)));
+      set('ask', 'Let everyone try', intro);
+      draw(1);
+    };
+    const wait = (ms) => new Promise((done) => setTimeout(done, reduce ? 0 : ms));
+    const run = async (fixed) => {
+      const mine = ++turn;
+      set('running', fixed ? 'Trying again\u2026' : 'Trying\u2026');
+      if (fixed) { holds.fill(false); rows.flat().forEach((c) => show(c, 'ask')); await wait(500); }
+      for (const [r, row] of rows.entries()) for (const [i, cell] of row.entries()) {
+        if (mine !== turn) return;
+        const state = result(cell, fixed);
+        if (r === 0) { hop[i] = reduce ? 0 : 3; await wait(420); if (mine !== turn) return; holds[i] = state === 'yes' || state === 'leak'; }
+        show(cell, state);
+        await wait(r === 0 ? 220 : 70);
+      }
+      if (mine !== turn) return;
+      draw(1);
+      const through = rows[0].map((c, i) => (result(c) === 'leak' ? NAMES[i] : '')).filter(Boolean);
+      if (fixed) {
+        set('fixed', 'Start over', 'p.ause added the missing checks, and everyone tried again. Nobody gets in without a key now. The change waits for your approval.');
+        return;
+      }
+      const opened = through.length === 1 ? through[0] + ' opened the invoice without a key, because the app never checked. An ordinary user also made someone an admin.'
+        : through.length ? ['Two', 'Three', 'Four'][through.length - 2] + ' people opened the invoice without a key, because the app never checked. An ordinary user also made someone an admin.'
+          : 'Nobody opened the invoice without a key this time. But an ordinary user made someone an admin, because the app never checked.';
+      set('tried', 'Fix it and try again', opened);
+    };
+    heads.forEach((th, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.append(...th.childNodes);
+      b.addEventListener('click', () => { touched = true; rows[0][i].may = !rows[0][i].may; ask(); });
+      th.append(b);
+    });
+    button.addEventListener('click', () => {
+      touched = true;
+      if (phase === 'ask') run(false);
+      else if (phase === 'tried') run(true);
+      else if (phase === 'fixed') { rows[0].forEach((c, i) => { c.may = usual[i]; }); ask(); }
+    });
+    /* Phones lay the table out as blocks, which would hide its meaning from screen readers. */
+    tries.querySelector('table').setAttribute('role', 'table');
+    tries.querySelectorAll('thead, tbody').forEach((e) => e.setAttribute('role', 'rowgroup'));
+    tries.querySelectorAll('tr').forEach((e) => e.setAttribute('role', 'row'));
+    tries.querySelectorAll('td').forEach((e) => e.setAttribute('role', 'cell'));
+    tries.querySelectorAll('thead th').forEach((e) => e.setAttribute('role', 'columnheader'));
+    tries.querySelectorAll('tbody th').forEach((e) => e.setAttribute('role', 'rowheader'));
+    ask();
+    let last = -1;
+    loop(tries.querySelector('thead'), (t) => { const f = Math.floor(t / 125); if (f !== last) { last = f; draw(f); } });
+    /* Someone who only looks sees it happen once, after time to read the question. */
+    if (!reduce) {
+      let timer = 0;
+      const watch = new IntersectionObserver(([e]) => {
+        clearTimeout(timer);
+        if (e.isIntersecting && !touched) timer = setTimeout(() => { if (!touched && phase === 'ask') { watch.disconnect(); run(false); } }, 7000);
+      }, { threshold: .5 });
+      watch.observe(tries);
+    }
   }
 
   /* ---------- the example report: four groups as tabs (all visible without JavaScript) ---------- */

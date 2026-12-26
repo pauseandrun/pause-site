@@ -132,20 +132,22 @@
       <li><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><h3>You approve</h3><p>The fix arrives as a draft pull request with its proof.</p><p>Your team decides.</p></li>
     </ol>
     <figure class="tries">
-      <figcaption><span class="tag">Example</span>An invoicing app, where invoice 42 belongs to company B</figcaption>
+      <figcaption>
+        <h3>Who should be able to open invoice 42?</h3>
+        <p>Two companies share this example app, and the invoice belongs to company B.</p>
+      </figcaption>
       <table>
         <thead>
-          <tr><td></td><th scope="col"><canvas data-sprite="visitor" width="16" height="16" aria-hidden="true"></canvas>Visitor<small>signed out</small></th><th scope="col"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas>User<small><span class="wide">company </span>A</small></th><th scope="col"><canvas data-sprite="user-b" width="16" height="16" aria-hidden="true"></canvas>User<small><span class="wide">company </span>B</small></th><th scope="col"><canvas data-sprite="admin-b" width="16" height="16" aria-hidden="true"></canvas>Admin<small><span class="wide">company </span>B</small></th></tr>
+          <tr><th scope="col" class="thing"><canvas data-thing="invoice" width="68" height="32" aria-hidden="true"></canvas>Invoice 42<small>company B</small></th><th scope="col"><canvas data-who="visitor" width="32" height="32" aria-hidden="true"></canvas>Visitor<small>not signed in</small></th><th scope="col"><canvas data-who="customer" width="32" height="32" aria-hidden="true"></canvas>User<small>company A</small></th><th scope="col"><canvas data-who="member" width="32" height="32" aria-hidden="true"></canvas>User<small>company B</small></th><th scope="col"><canvas data-who="admin" width="32" height="32" aria-hidden="true"></canvas>Admin<small>company B</small></th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">See invoice 42<code>GET /invoices/42</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Delete invoice 42<code>DELETE /invoices/42</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Export company B&rsquo;s customers<code>GET /companies/b/customers.csv</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Make someone an admin<code>PUT /companies/b/users/7/role</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
-          <tr><th scope="row">Remove someone from company B<code>DELETE /companies/b/users/7</code></th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">See invoice 42</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Delete invoice 42</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Export company B&rsquo;s customers</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Make someone an admin</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="leak"><i aria-hidden="true"></i><span>Got in</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
+          <tr><th scope="row">Remove someone from company B</th><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="no"><i aria-hidden="true"></i><span>Refused</span></td><td class="yes"><i aria-hidden="true"></i><span>Allowed</span></td></tr>
         </tbody>
       </table>
-      <p class="tries-sum">20 attempts, and two got through that your rules forbid.</p>
     </figure>
   </section>
 
