@@ -146,26 +146,25 @@
     street.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
   }
 
-  /* ---------- the request flow ---------- */
-  const A = '#4f6d7a', B = '#c8743f', OK = '#5f8a4e', INK = '#3b2f2f';
+  /* ---------- small figures ---------- */
+  const A = '#4f6d7a', B = '#c8743f', OK = '#557d45', INK = '#3b2f2f';
+  const human = (hair, shirt) => ({ rect, set }) => {
+    rect(5, 1, 6, 2, hair); rect(4, 2, 8, 2, hair);
+    rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
+    rect(6, 8, 4, 1, '#e2b592');
+    rect(3, 9, 10, 6, shirt); rect(2, 10, 1, 5, shirt); rect(13, 10, 1, 5, shirt);
+    rect(7, 9, 2, 2, '#f4ead8');
+  };
   const NODES = {
-    user: ({ rect, set }) => {
-      rect(5, 1, 6, 2, '#2f2622'); rect(4, 2, 8, 2, '#2f2622');
-      rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
-      rect(6, 8, 4, 1, '#e2b592');
-      rect(3, 9, 10, 6, A); rect(2, 10, 1, 5, A); rect(13, 10, 1, 5, A);
-      rect(7, 9, 2, 2, '#f4ead8');
+    lock: ({ rect }) => {
+      const c = '#c3b39b';
+      rect(5, 2, 6, 1, c); rect(4, 3, 2, 5, c); rect(10, 3, 2, 5, c);
+      rect(2, 7, 12, 8, c); rect(7, 10, 2, 3, INK);
     },
-    api: ({ rect, set }) => {
-      rect(2, 1, 12, 14, INK);
-      for (const y of [3, 7, 11]) { rect(4, y, 8, 2, '#5e4f4a'); set(10, y, '#8fd0a6'); }
-    },
-    'api-check': (p) => {
-      NODES.api(p);
-      const { rect } = p;
-      rect(8, 6, 8, 10, '#f4ead8');
-      rect(11, 7, 3, 1, OK); rect(10, 8, 1, 3, OK); rect(14, 8, 1, 3, OK);
-      rect(9, 10, 7, 5, OK); rect(12, 12, 1, 2, '#f4ead8');
+    'lock-open': ({ rect }) => {
+      const c = '#e0956f';
+      rect(5, 1, 6, 1, c); rect(4, 2, 2, 6, c); rect(10, 2, 2, 2, c);
+      rect(2, 7, 12, 8, c); rect(7, 10, 2, 3, INK);
     },
     bot: ({ rect, set }) => {
       const c = '#e0956f', d = '#b5523a';
@@ -181,10 +180,6 @@
     file: ({ rect }) => {
       rect(3, 1, 8, 14, '#e9dcc4'); rect(11, 4, 2, 11, '#e9dcc4'); rect(11, 1, 1, 3, '#cdbd9f'); rect(12, 3, 1, 1, '#cdbd9f');
       [4, 6, 8, 10, 12].forEach((y, i) => rect(5, y, i % 2 ? 4 : 6, 1, '#a8987e'));
-    },
-    db: ({ rect }) => {
-      rect(3, 1, 10, 1, INK); rect(2, 2, 12, 13, INK); rect(3, 15, 10, 1, INK);
-      [[3, A], [6, A], [9, B], [12, B]].forEach(([y, c]) => rect(3, y, 10, 2, c));
     }
   };
   /* Stat pictograms: data-count figures, some marked bad or swapped for another sprite. */
@@ -208,16 +203,146 @@
     paint(c.getContext('2d'), g);
   });
 
-  /* Animate the request only while the diagram is on screen. */
-  const flows = document.querySelector('.flows');
-  if (flows && !reduce) {
-    new IntersectionObserver(([e]) => flows.classList.toggle('run', e.isIntersecting)).observe(flows);
+  /* ---------- the people ---------- */
+  /* One 16 x 24 figure each, feet on row 23. f counts frames, 8 a second, for the coffee steam. */
+  const legs = ({ rect }, trousers) => {
+    rect(4, 15, 8, 2, trousers); rect(4, 17, 3, 5, trousers); rect(9, 17, 3, 5, trousers);
+    rect(3, 22, 4, 2, INK); rect(9, 22, 4, 2, INK);
+  };
+  const SKIN = '#f0c9a8';
+  const PEOPLE = {
+    // reads a phone
+    customer: (p) => {
+      legs(p, '#8a7768'); human('#2f2622', A)(p);
+      p.rect(12, 10, 3, 4, INK); p.rect(13, 11, 1, 2, '#8fb3c2'); p.set(12, 13, SKIN);
+      p.rect(-3, 17, 5, 5, '#7a5440'); p.rect(-2, 16, 3, 1, '#5a3e36'); p.rect(-1, 19, 1, 1, '#e3c46b');
+    },
+    // wears a staff card and holds a coffee
+    member: (p, f) => {
+      legs(p, A); human('#6b3f2e', B)(p);
+      p.set(6, 9, INK); p.set(9, 9, INK); p.set(7, 10, INK); p.set(8, 10, INK); p.rect(7, 11, 2, 3, '#f4ead8'); p.set(7, 12, A);
+      p.rect(13, 10, 3, 4, A); p.set(16, 11, A); p.set(16, 12, A); p.set(13, 13, SKIN); p.set(13, 12, SKIN);
+      const s = f % 16 < 8; p.set(s ? 14 : 15, 8, '#cdbd9f'); p.set(s ? 15 : 14, 7, '#cdbd9f');
+    },
+    // a hand on a rolling suitcase
+    visitor: (p) => {
+      legs(p, '#5e4f4a'); human('#8a7768', '#a8987e')(p);
+      p.rect(3, 9, 10, 1, '#a8553f'); p.rect(4, 10, 2, 3, '#a8553f');
+      p.rect(15, 12, 1, 5, '#6f6158'); p.rect(14, 12, 3, 1, '#6f6158'); p.rect(13, 16, 6, 6, '#c8743f'); p.rect(15, 16, 1, 6, '#a8553f'); p.set(14, 22, INK); p.set(17, 22, INK);
+      p.set(13, 13, SKIN);
+    },
+    // a badge and a striped tie
+    admin: (p) => {
+      legs(p, INK); human('#2f2622', B)(p);
+      p.rect(10, 11, 2, 3, '#f4ead8'); p.set(10, 12, INK);
+      p.rect(7, 9, 2, 6, INK); p.rect(7, 11, 2, 1, '#a8553f'); p.rect(7, 13, 2, 1, '#a8553f');
+    }
+  };
+  const at = ({ set, rect }, x, y) => ({ set: (i, j, c) => set(x + i, y + j, c), rect: (i, j, w, h, c) => rect(x + i, y + j, w, h, c) });
+  const blink = (me, i, f) => {
+    if ((f + i * 9) % 34 === 0) { me.set(6, 5, '#d9ae8b'); me.set(9, 5, '#d9ae8b'); me.set(5, 5, SKIN); me.set(7, 5, SKIN); me.set(8, 5, SKIN); me.set(10, 5, SKIN); }
+  };
+
+  const bot = ({ rect, set }, x, y, c, d, f) => {
+    rect(x + 7, y - 2, 2, 1, f % 12 < 6 ? '#e3c46b' : d); rect(x + 7, y - 1, 2, 2, d);
+    rect(x + 3, y + 1, 10, 7, c); rect(x + 5, y + 3, 2, 2, INK); rect(x + 9, y + 3, 2, 2, INK); rect(x + 6, y + 6, 4, 1, d);
+    rect(x + 6, y + 8, 4, 1, d); rect(x + 3, y + 9, 10, 6, c); rect(x + 1, y + 9, 2, 4, d); rect(x + 13, y + 9, 2, 4, d);
+    set(x + 7, y + 11, '#f4ead8'); set(x + 8, y + 11, '#f4ead8');
+  };
+
+  /* ---------- sections that change as the page scrolls ---------- */
+  const scenes = [];
+  let queued = false;
+  const follow = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; scenes.forEach((s) => s()); });
+  };
+  addEventListener('scroll', follow, { passive: true });
+  addEventListener('resize', follow);
+  /* Hold a figure in the middle of the screen while its track scrolls by. Returns how far along it is, from 0 to 1, or null when the figure is too tall to hold. */
+  const pin = (track, figure) => {
+    const room = innerHeight - 72, height = figure.offsetHeight, fits = height < room - 8;
+    const top = 72 + Math.round((room - height) / 2);
+    track.classList.toggle('pinned', fits);
+    figure.style.setProperty('--top', top + 'px');
+    if (!fits) return null;
+    const box = track.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (top - box.top) / Math.max(1, box.height - height)));
+  };
+
+  /* ---------- the problem: four requests go through, then the missing check is put back ---------- */
+  const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
+  /* One slot of the app per request. ask: how far the request got through, 0 to 1. fix: the check slides in, then the refusal goes out. */
+  const slot = (canvas, ask, fix) => {
+    const g = makeGrid(40, 22), p = painter(g);
+    p.rect(0, 0, 40, 22, INK);
+    p.rect(2, 1, 36, 20, '#5e4f4a');
+    [4, 7, 15, 18].forEach((y) => { p.rect(5, y, 6, 1, INK); p.rect(29, y, 6, 1, INK); });
+    p.rect(13, 1, 14, 20, '#2a2121');
+    p.rect(0, 10, Math.round(between(ask, 0.35, 0.65) * 40), 2, '#e0785e');
+    if (fix > 0) {
+      const y = Math.round(3 - 18 * (1 - between(fix, 0, 0.5)));
+      p.rect(14, y, 12, 16, OK); p.rect(14, y, 12, 1, '#7ba566'); p.rect(14, y + 15, 12, 1, '#3f5f31');
+      [[16, 8], [17, 9], [18, 10], [19, 9], [20, 8], [21, 7], [22, 6]].forEach(([x, dy]) => p.rect(x, y + dy - 1, 2, 2, '#f4ead8'));
+      p.rect(0, 0, 40, 1, INK);
+      if (y === 3) { p.rect(0, 10, 13, 2, '#f4ead8'); p.rect(27, 10, Math.round(between(fix, 0.5, 0.65) * 13), 2, '#8fd0a6'); }
+    }
+    paint(canvas.getContext('2d'), g);
+  };
+  const track = document.querySelector('.gate-track');
+  if (track) {
+    const stage = track.querySelector('.stage'), gate = track.querySelector('.gate');
+    const rows = [...gate.querySelectorAll('li')].map((li) => ({ li, canvas: li.querySelector('canvas'), code: li.querySelector('.out code'), ask: 0, fix: 0, askTo: 0, fixTo: 0 }));
+    const draw = (row) => {
+      const { li, canvas, code, ask, fix } = row;
+      slot(canvas, ask, fix);
+      li.style.setProperty('--in', between(ask, 0, 0.35));
+      li.style.setProperty('--yes', between(ask, 0.65, 1));
+      li.style.setProperty('--no', between(fix, 0.65, 1));
+      const state = ask < 0.95 ? 'idle' : fix < 0.9 ? 'open' : 'shut';
+      if (li.className !== state) { li.className = state; code.textContent = code.dataset[state] || ''; }
+    };
+    if (reduce) rows.forEach((row) => slot(row.canvas, 1, 1)); // both answers stay on the page
+    else {
+      gate.classList.add('live');
+      rows.forEach(draw);
+      /* the drawing glides after the scroll position, so a flick of the wheel never makes it jump */
+      let moving = false, before = 0;
+      const step = (now) => {
+        const pace = Math.min(3, (now - before) / 16.7), glide = (v, to) => {
+          const next = v + Math.max(-0.03, Math.min(0.03, (to - v) * 0.16)) * pace;
+          return Math.abs(to - next) < 0.004 ? to : next;
+        };
+        before = now;
+        moving = false;
+        rows.forEach((row) => {
+          if (row.ask === row.askTo && row.fix === row.fixTo) return;
+          row.ask = glide(row.ask, row.askTo);
+          row.fix = glide(row.fix, row.fixTo);
+          draw(row);
+          moving = true;
+        });
+        if (moving) requestAnimationFrame(step);
+      };
+      scenes.push(() => {
+        const k = pin(track, stage);
+        const near = 1 - (stage.getBoundingClientRect().top - parseFloat(stage.style.getPropertyValue('--top'))) / innerHeight; // 1 when it stops
+        rows.forEach((row, i) => {
+          const y = row.li.getBoundingClientRect().top / innerHeight;
+          row.askTo = k === null ? between(-y, -0.92, -0.68) : between(near, 0.55 + i * 0.08, 0.76 + i * 0.08);
+          row.fixTo = k === null ? between(-y, -0.6, -0.3) : between(k, 0.06 + i * 0.16, 0.44 + i * 0.16);
+        });
+        if (!moving) { moving = true; requestAnimationFrame((now) => { before = now - 16.7; step(now); }); }
+      });
+    }
   }
 
   /* ---------- step icons ---------- */
   const ICONS = {
-    find: ['................', '.....kkkk.......', '....k....k......', '...k..ww..k.....', '...k.w....k.....', '...k......k.....', '...k......k.....', '....k....k......', '.....kkkkkk.....', '..........kk....', '...........kk...', '............kk..', '.............kk.', '..............k.', '................', '................'],
-    show: ['................', '..kkkkkkkkkkkk..', '..k..........k..', '..k.aa....bb.k..', '..k.aa....bb.k..', '..k..........k..', '..k...rrrr...k..', '..k..r....r..k..', '..k..........k..', '..kkkkkkkkkkkk..', '......kkkk......', '....kkkkkkkk....', '................', '................', '................', '................'],
+    connect: ['................', '..kkkk..........', '.k....k.........', '.k....k.........', '..kkkk..........', '....k.....gggg..', '....k....g....g.', '....k....g....g.', '....k.....gggg..', '....k.......g...', '....kggggggg....', '....k...........', '..kkkk..........', '.k....k.........', '.k....k.........', '..kkkk..........'],
+    rules: ['................', '..kkkkkkkkkkkk..', '..k..........k..', '..k.g..kkkkk.k..', '..kgg........k..', '..k..........k..', '..k.g..kkkk..k..', '..kgg........k..', '..k..........k..', '..k.r..kkkkk.k..', '..krr........k..', '..k..........k..', '..k....kkk...k..', '..k..........k..', '..kkkkkkkkkkkk..', '................'],
+    people: ['................', '..hhh......hhh..', '..fff......fff..', '..fff......fff..', '.aaaaa....rrrrr.', '.aaaaa....rrrrr.', '.aaaaa....rrrrr.', '................', '......kkkk......', '.....k....k.....', '.....k....k.....', '....kkkkkkkk....', '....kkkggkkk....', '....kkkggkkk....', '....kkkkkkkk....', '................'],
     fix: ['................', '...kkkkkkkk.....', '...k......kk....', '...k.gggg..kk...', '...k.........k..', '...k.gggggg..k..', '...k.........k..', '...k.gggg....k..', '...k.........k..', '...k....ggg..k..', '...k...g.....k..', '...k..g......k..', '...kkkkkkkkkkk..', '................', '................', '................'],
     approve: ['................', '......hhhh......', '.....hffffh.....', '.....ffffff.....', '......ffff......', '.....bbbbbb.....', '....bbbbbbbb....', '....bbbbbbbb....', '....bb.bb.bb....', '..kkkkkkkkkkkk..', '..k..........k..', '..k.ccccccc..k..', '..k..........k..', '..kkkkkkkkkkkk..', '................', '................']
   };
@@ -227,6 +352,360 @@
     painter(g).sprite(0, 0, ICONS[cv.dataset.icon] || [], PAL);
     paint(cv.getContext('2d'), g);
   });
+
+  /* ---------- the attempts: two people have a key, everyone tries, one gets in without it ---------- */
+  const GOLD = '#c98f2c';
+  const SLEEVE = { visitor: '#a8987e', customer: A, member: B, admin: B };
+  const FLOOR = { visitor: ['#d6c39e', '#c9b48c'], customer: ['#93a9b2', '#839ba5'], member: ['#dba67f', '#cf956c'], admin: ['#dba67f', '#cf956c'] };
+  const floor = (p, w, [tile, seam]) => {
+    p.rect(0, 29, w, 7, tile);
+    for (let x = 1; x < w; x += 6) p.rect(x, 29, 1, 7, seam);
+  };
+  const tries = document.querySelector('.tries');
+  if (tries) {
+    const people = [...tries.querySelectorAll('[data-who]')].map((canvas) => ({ canvas, who: canvas.dataset.who, li: canvas.parentNode, tried: null }));
+    const draw = ({ canvas, who, tried }) => {
+      const g = makeGrid(32, 36), p = painter(g), me = at(p, 8, 9);
+      const ground = tried && who === 'customer' ? ['#dd8a74', '#cd7460'] : FLOOR[who]; // the leak colours the floor
+      floor(p, 32, ground);
+      p.rect(9, 32, 15, 2, ground[1]);
+      PEOPLE[who](me, 1);
+      if (who === 'member' || who === 'admin') { // a key, held up
+        me.rect(1, 6, 1, 5, SLEEVE[who]); me.rect(0, 2, 2, 2, SKIN); me.rect(1, 4, 1, 2, SLEEVE[who]);
+        me.rect(-1, -4, 3, 3, GOLD); me.set(0, -3, null); me.rect(0, -1, 1, 4, GOLD); me.set(1, 1, GOLD);
+      }
+      if (tried && who !== 'visitor') { // the invoice, in the other hand
+        me.rect(14, 6, 1, 5, SLEEVE[who]); me.rect(13, -4, 7, 8, '#fffaf0'); me.rect(13, -4, 7, 2, B);
+        me.rect(14, -1, 5, 1, '#a8987e'); me.rect(14, 1, 3, 1, '#a8987e'); me.rect(14, 4, 2, 2, SKIN);
+      }
+      paint(canvas.getContext('2d'), g);
+    };
+    const still = makeGrid(68, 36), sp = painter(still);
+    floor(sp, 68, FLOOR.member);
+    sp.rect(23, 32, 24, 2, FLOOR.member[1]);
+    sp.rect(24, 6, 20, 26, '#fffaf0'); sp.rect(24, 6, 20, 4, B); sp.rect(43, 10, 1, 22, '#e0d2b6');
+    ['#.#.###', '#.#...#', '###.###', '..#.#..', '..#.###'].forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') sp.rect(27 + x * 2, 12 + y * 2, 2, 2, INK); }));
+    [24, 26, 28].forEach((y, i) => sp.rect(27, y, [14, 11, 8][i], 1, '#c3b39b'));
+    paint(tries.querySelector('[data-thing]').getContext('2d'), still);
+
+    const update = (person, tried) => {
+      if (person.tried === tried) return;
+      person.tried = tried;
+      person.li.classList.toggle('tried', tried);
+      draw(person);
+    };
+    if (reduce) people.forEach((person) => update(person, true));
+    else {
+      tries.classList.add('live');
+      scenes.push(() => {
+        const y = people[0].li.getBoundingClientRect().bottom / innerHeight;
+        people.forEach((person, i) => update(person, y < 0.95 - [0, 3.5, 1, 2][i] * 0.06)); // the leak comes last
+      });
+    }
+  }
+
+  /* ---------- the end: code is written very fast, stops at a leak, and the cursor becomes a pause sign. It plays once, by itself ---------- */
+  const ending = document.querySelector('.ending');
+  if (ending) {
+    const ctx = ending.getContext('2d');
+    const CODE = `@app.get("/customers")
+def customers(user=Depends(current_user)):
+    return db.customers.of(user).all()
+
+@app.post("/invoices")
+def create(data: NewInvoice, user=Depends(current_user)):
+    invoice = Invoice(**data.dict(), owner=user.company)
+    db.add(invoice)
+    return invoice
+
+@app.get("/team")
+def team(user=Depends(current_user)):
+    return db.people.of(user).all()
+
+@app.patch("/profile")
+def profile(data: Profile, user=Depends(current_user)):
+    user.name = data.name
+    return db.save(user)
+
+@app.get("/reports/{quarter}")
+def report(quarter: str, user=Depends(current_user)):
+    require(user, "reports")
+    return build_report(user.company, quarter)
+
+@app.delete("/customers/{id}")
+def remove(id: int, user=Depends(current_user)):
+    require(user, "admin")
+    db.customers.of(user).delete(id)
+`.split('\n');
+    const LAST = ['', '@app.get("/invoices/{id}")', 'def invoice(id: int, user=Depends(current_user)):'];
+    const HEAD = '    return db.invoices.', LEAK = 'all()', FIX = 'of(user)', TAIL = '.one(id)', FULL = HEAD + LEAK + TAIL;
+    const RUN = CODE.length * 5 + 2; // lines written before it stops
+    const CURSOR = '#eba98a', FONT = 'px "JetBrains Mono", monospace';
+    const part = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
+    const soft = (k) => k * k * (3 - 2 * k);
+    const tone = (word) => (/^(def|return|str|int)$/.test(word) ? '#eba98a' : /^"/.test(word) ? '#a9c48d' : /^@/.test(word) ? '#e3c07a' : '#e2d6c1');
+    const known = new Map();
+    const words = (text) => { // a string or a decorator stays in one piece
+      if (!known.has(text)) known.set(text, text.split(/(\W)/).reduce((all, bit) => {
+        const end = all[all.length - 1];
+        if (end && ((end[0] === '"' && !(end.length > 1 && end.endsWith('"'))) || end === '@')) all[all.length - 1] += bit;
+        else if (bit) all.push(bit);
+        return all;
+      }, []));
+      return known.get(text);
+    };
+    let near = null, began = 0;
+
+    const draw = (s) => {
+      const w = ending.clientWidth, h = ending.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      if (ending.width !== Math.round(w * dpr) || ending.height !== Math.round(h * dpr)) { ending.width = Math.round(w * dpr); ending.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const small = w < 620, size = small ? 13 : 19, row = size * 1.65, left = small ? 16 : Math.max(32, w * 0.09), mid = h * (small ? 0.5 : 0.56);
+      ctx.fillStyle = '#2f2525'; ctx.fillRect(0, 0, w, h);
+      ctx.font = '500 ' + size + FONT; ctx.textBaseline = 'middle';
+      const one = ctx.measureText('m').width;
+      const short = (text) => (small ? text.replace('user=Depends(current_user)', 'user: Me') : text);
+      const lineAt = (n) => short(n >= RUN ? '' : n >= RUN - 3 ? LAST[n - RUN + 3] : CODE[((n % CODE.length) + CODE.length) % CODE.length]);
+      const say = (text, x, y, alpha, color) => {
+        let at = 0;
+        ctx.globalAlpha = alpha;
+        words(text).forEach((word) => { ctx.fillStyle = color || tone(word); ctx.fillText(word, x + at * one, y); at += word.length; });
+        ctx.globalAlpha = 1;
+      };
+
+      // the code above; once the sign stands, the lines beside the pointer become a little brighter
+      const p = part(s, 0.2, 4.6), written = RUN * (1 - (1 - p) ** 2.4), tip = Math.min(RUN, Math.floor(written));
+      const quiet = soft(part(s, 7.7, 9)), dim = 1 - quiet * 0.86;
+      for (let n = tip - Math.ceil(h / row); n <= tip && n < RUN; n++) {
+        const y = mid - ((p < 1 ? written : RUN) - n) * row;
+        if (y < -row || y > h + row) continue;
+        const lit = near ? 1 + 2.5 * quiet * Math.max(0, 1 - Math.abs(y - near.y) / 60) : 1, text = lineAt(n);
+        say(n === tip && p < 1 ? text.slice(0, Math.ceil(text.length * (written - tip))) : text, left, y, Math.min(1, dim * (n > RUN - 3 ? 1 : 0.62) * lit));
+      }
+
+      // the last line: written, stopped, corrected
+      const typed = Math.floor(part(s, 4.6, 5.3) * FULL.length), gone = Math.floor(part(s, 6.2, 6.5) * LEAK.length), fixed = gone === LEAK.length;
+      const word = fixed ? FIX.slice(0, Math.floor(part(s, 6.6, 7.2) * FIX.length)) : LEAK.slice(0, LEAK.length - gone);
+      let x = left + one * (p < 1 ? Math.ceil(lineAt(tip).length * (written - tip)) : typed);
+      const y = p < 1 ? mid - (written - tip) * row : mid;
+      if (p === 1 && typed < FULL.length) say(FULL.slice(0, typed), left, mid, 1);
+      else if (p === 1) {
+        if (s > 5.5) { ctx.globalAlpha = (fixed ? 0.55 : 0.75) * dim; ctx.fillStyle = fixed ? '#4c6b3c' : '#9c4330'; ctx.fillRect(0, mid - row / 2, w, row); ctx.globalAlpha = 1; }
+        say(HEAD, left, mid, dim); say(word, left + HEAD.length * one, mid, dim, s > 5.5 ? '#fff6e6' : ''); say(TAIL, left + (HEAD.length + word.length) * one, mid, dim);
+        if (s > 6) x = left + (HEAD.length + word.length) * one;
+      }
+
+      // the cursor, then two of them
+      const grow = soft(part(s, 7.9, 9.3)), tall = row * 0.86 + (h * 0.6 - row * 0.86) * grow, wide = one * 0.3 + (h * 0.17 - one * 0.3) * grow, gap = h * 0.17 * grow;
+      const cx = x + (w / 2 - x) * grow, cy = y + (h / 2 - y) * grow;
+      ctx.globalAlpha = s < 4.6 || (s > 6.1 && s < 9.3) ? 1 : s < 9.3 ? (s * 2.2 % 1 < 0.6 ? 1 : 0.1) : 0.95 + 0.05 * Math.cos((s - 9.3) * 1.7);
+      ctx.fillStyle = CURSOR;
+      if (grow > 0) { ctx.fillRect(cx - gap / 2 - wide, cy - tall / 2, wide, tall); ctx.fillRect(cx + gap / 2, cy - tall / 2, wide, tall); }
+      else ctx.fillRect(cx - wide / 2, cy - tall / 2, wide, tall);
+      ctx.globalAlpha = 1;
+    };
+    ending.addEventListener('pointermove', (e) => { near = { y: e.clientY - ending.getBoundingClientRect().top }; });
+    ending.addEventListener('pointerleave', () => { near = null; });
+    const view2 = loop(ending, (t) => {
+      if (reduce) { draw(12); return; }
+      if (!began) { // it starts once most of the picture is on the screen
+        const box = ending.getBoundingClientRect();
+        if (box.top + box.height * 0.55 < innerHeight) began = t;
+      }
+      draw(began ? (t - began) / 1000 : 0);
+    });
+    addEventListener('resize', view2.redraw);
+    document.fonts.load('500 19' + FONT).then(view2.redraw, () => {});
+  }
+
+  /* ---------- p.ause at work: it goes through an example app page by page, as the page scrolls ---------- */
+  /* The map follows the report of the service: one square per page, grouped by area. */
+  const scan = document.querySelector('.scan');
+  if (scan) {
+    const AREAS = [['Invoices', 8], ['Customers', 8], ['Team', 8], ['Payments', 7], ['Reports', 7]];
+    const FOUND = { 3: 'hot', 11: 'warm', 17: 'hot', 28: 'none', 34: 'warm', 36: 'none' }; // every other page: tried, no leak seen
+    const TRIES = [ // first page, what p.ause tries there, the answer
+      [0, 'Open the invoices without signing in', 'Refused'],
+      [3, 'Open company B\u2019s invoice as company A', 'It opened. That is a leak.'],
+      [11, 'See the names of all customers', 'It worked. Is that allowed?'],
+      [13, 'Delete a customer as a colleague', 'Refused'],
+      [17, 'Make yourself an admin', 'It worked. That is a leak.'],
+      [28, 'Send a payment notice as the bank', 'Not checked. It needs the bank\u2019s signature.'],
+      [31, 'Open a report after leaving the company', 'Refused']
+    ];
+    const COLOR = { hot: '#b5523a', warm: '#dba33a', cool: '#9db582', none: '#ede1cb', '': '#dccbac' };
+    const LINES = [[[4, 6], [6, 4], [8, 6], [10, 3]], [[4, 2], [4, 2, 7], [7, 6], [9, 6]], [[4, 6], [5, 6], [8, 2], [8, 2, 7]], [[4, 4], [7, 6], [8, 6], [9, 6]]];
+    const tile = (canvas, i, state) => {
+      const g = makeGrid(14, 14), p = painter(g), shade = state === '' ? '#c9b48c' : state === 'none' ? '#c3b39b' : INK;
+      p.rect(0, 0, 14, 14, COLOR[state]);
+      if (state === 'none') { p.rect(0, 0, 14, 1, '#a8987e'); p.rect(0, 13, 14, 1, '#a8987e'); p.rect(0, 0, 1, 14, '#a8987e'); p.rect(13, 0, 1, 14, '#a8987e'); }
+      p.rect(2, 2, 10, 10, state === '' ? '#ede1cb' : '#fffaf0');
+      LINES[(i * 5 + (i >> 2)) % 4].forEach(([y, w, x = 4]) => p.rect(x, y, w, 1, shade));
+      paint(canvas.getContext('2d'), g);
+    };
+    const pages = [];
+    AREAS.forEach(([name, size]) => {
+      const row = document.createElement('div'), label = document.createElement('span');
+      label.textContent = name;
+      row.append(label);
+      for (let n = 0; n < size; n++) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 14;
+        row.append(canvas);
+        pages.push({ canvas, state: null });
+      }
+      scan.querySelector('.map').append(row);
+    });
+    const kinds = ['hot', 'warm', 'cool', 'none'];
+    const totals = kinds.map((kind) => scan.querySelector('.counts .' + kind + ' b'));
+    const show = (done) => {
+      const sum = { hot: 0, warm: 0, cool: 0, none: 0 };
+      pages.forEach((page, i) => {
+        const state = i < done ? FOUND[i] || 'cool' : '';
+        if (state) sum[state] += 1;
+        if (page.state !== state) { page.state = state; tile(page.canvas, i, state); }
+      });
+      totals.forEach((b, i) => { b.textContent = sum[kinds[i]]; });
+    };
+    if (reduce) show(pages.length);
+    else {
+      const attempt = document.createElement('div'), view = document.createElement('canvas'), what = document.createElement('h3'), answer = document.createElement('p');
+      attempt.className = 'attempt';
+      view.width = view.height = 14;
+      view.setAttribute('aria-hidden', 'true');
+      attempt.append(view, what, answer);
+      scan.querySelector('.screen').prepend(attempt);
+      scan.classList.add('live');
+      const stage = scan.parentNode, track = stage.parentNode, head = scan.previousElementSibling;
+      let last = -1;
+      scenes.push(() => {
+        /* the heading stays with the figure if both fit, otherwise the figure is held alone */
+        const both = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) + scan.offsetHeight < innerHeight - 80;
+        (both ? stage : track).classList.remove('pinned');
+        const k = both ? pin(track, stage) : pin(stage, scan);
+        const at = k === null ? (innerHeight * 0.55 - scan.getBoundingClientRect().top) / (innerHeight * 0.75) : k;
+        const done = Math.max(0, Math.min(pages.length, Math.ceil((at - 0.04) / 0.72 * pages.length)));
+        scan.classList.toggle('fixed', at > 0.84);
+        if (done === last) return;
+        last = done;
+        show(done);
+        const [page, text, result] = TRIES.filter(([first]) => first < Math.max(1, done)).pop();
+        what.textContent = text;
+        tile(view, page, done ? FOUND[page] || 'cool' : ''); // the same page, up close
+        pages.forEach(({ canvas }, i) => canvas.classList.toggle('now', i === page && done < pages.length));
+        answer.textContent = done ? result : '';
+        answer.className = done ? FOUND[page] || 'cool' : '';
+      });
+    }
+  }
+
+  /* ---------- the switches: each lights a room, and its own line says what you get ---------- */
+  const MINI = ['.hh.', '.ff.', 'bbbb', 'bbbb', '.ll.', '.l.l'];
+  const ROOMS = {
+    // p.ause reads the code, line by line
+    read: (p, f, on) => {
+      bot(p, 3, 12, '#e0956f', '#b5523a', on ? f : 9);
+      p.rect(2, 25, 18, 1, '#7a5440'); p.rect(3, 26, 1, 4, '#5a3e36'); p.rect(18, 26, 1, 4, '#5a3e36');
+      p.rect(24, 6, 19, 20, '#fffaf0'); p.rect(24, 6, 19, 2, A);
+      const line = on ? Math.floor(f / 4) % 7 : -1;
+      [12, 9, 13, 7, 11, 13, 8].forEach((w, i) => {
+        if (i === line) p.rect(25, 9 + i * 2, 17, 2, '#f2d48a');
+        p.rect(26 + (i % 3), 10 + i * 2, w, 1, i === 3 ? '#b5523a' : '#8a7768');
+      });
+    },
+    // made-up people try the app inside a sealed glass box
+    run: (p, f, on) => {
+      p.rect(6, 9, 36, 20, '#dfe9e6'); p.rect(6, 8, 36, 1, INK); p.rect(6, 29, 36, 1, INK); p.rect(5, 9, 1, 20, INK); p.rect(42, 9, 1, 20, INK);
+      p.rect(9, 11, 1, 6, '#fffaf0'); p.rect(11, 11, 1, 3, '#fffaf0');
+      p.rect(21, 5, 6, 1, INK); p.rect(21, 6, 1, 2, INK); p.rect(26, 6, 1, 2, INK);
+      p.rect(31, 14, 9, 15, INK); [16, 20, 24].forEach((y, i) => { p.rect(33, y, 5, 2, '#5e4f4a'); p.set(37, y, on && f % 9 === i * 3 ? '#e3c46b' : '#8fd0a6'); });
+      [[9, '#8a7768', '#a8987e'], [16, '#2f2622', A], [23, '#6b3f2e', B]].forEach(([x, h, b], i) => {
+        const up = on && Math.floor(f / 5) % 4 === i ? 2 : 0;
+        p.sprite(x, 23 - up, MINI, { h, f: SKIN, b, l: INK });
+      });
+    },
+    // an outside model gets a page with the secrets blacked out
+    ai: (p, f, on) => {
+      p.rect(24, 4, 20, 22, '#5a3e36'); p.rect(25, 5, 18, 20, '#b9d0d6'); p.rect(25, 19, 18, 6, '#9fb9a0');
+      bot(p, 26, 11, '#8fa5ae', '#4f6d7a', on ? f : 9);
+      p.rect(23, 26, 22, 2, '#7a5440');
+      const x = on ? 4 + [0, 1, 2, 2, 2, 1][Math.floor(f / 4) % 6] : 4;
+      p.rect(x, 10, 15, 17, '#fffaf0'); p.rect(x + 2, 12, 9, 1, '#8a7768'); p.rect(x + 2, 15, 3, 1, '#8a7768'); p.rect(x + 6, 14, 7, 3, INK);
+      p.rect(x + 2, 18, 11, 1, '#8a7768'); p.rect(x + 2, 20, 6, 3, INK); p.rect(x + 9, 21, 3, 1, '#8a7768'); p.rect(x + 2, 24, 8, 1, '#8a7768');
+    },
+    // the change waits on the board, and a person decides
+    fix: (p, f, on) => {
+      p.rect(4, 6, 24, 19, '#7a5440'); p.rect(5, 7, 22, 17, '#fffaf0');
+      p.rect(7, 9, 2, 2, INK); p.rect(7, 11, 1, 8, INK); p.rect(7, 19, 2, 2, INK); p.rect(8, 14, 3, 1, OK); p.rect(11, 12, 2, 2, OK);
+      p.rect(15, 11, 10, 2, '#e5b7a8'); p.rect(15, 14, 10, 2, '#b7cfa8'); p.rect(15, 18, 7, 1, '#c3b39b'); p.rect(15, 20, 9, 1, '#c3b39b');
+      p.rect(6, 25, 1, 5, '#5a3e36'); p.rect(25, 25, 1, 5, '#5a3e36');
+      const me = at(p, 28, 7);
+      PEOPLE.member(me, f);
+      if (on) blink(me, 2, f);
+    }
+  };
+  const mix = (hex, k) => { // towards night, for a room with the light off
+    const n = parseInt(hex.slice(1), 16), night = [47, 38, 40];
+    return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * (1 - k) + night[i] * k)).join(',') + ')';
+  };
+  const switches = [...document.querySelectorAll('.switches li')];
+  if (switches.length === 4) {
+    const on = { read: true, run: false, ai: false, fix: false };
+    const canvases = switches.map((li) => li.querySelector('canvas'));
+    const draw = (f) => canvases.forEach((c, i) => {
+      const name = c.dataset.room, lit = on[name];
+      const g = makeGrid(48, 34), p = painter(g);
+      p.rect(0, 0, 48, 34, '#ead9b8');
+      if (lit) for (let y = 5; y < 30; y++) { // light from the lamp
+        const half = 5 + Math.floor((y - 5) * 0.8);
+        p.rect(24 - half, y, half * 2, 1, '#f3e6c9');
+      }
+      p.rect(0, 29, 48, 4, '#cdb48a');
+      for (let x = 0; x < 48; x += 6) p.rect(x, 29, 1, 4, '#bfa57a');
+      ROOMS[name](p, f + i * 7, lit);
+      p.rect(23, 0, 2, 2, INK); p.rect(21, 2, 6, 1, INK); p.rect(22, 3, 4, 1, lit ? '#ffe08a' : '#8a7768');
+      if (!lit) g.forEach((row) => row.forEach((v, x) => { if (v) row[x] = mix(v, 0.74); }));
+      p.rect(0, 0, 48, 1, INK); p.rect(0, 33, 48, 1, INK); p.rect(0, 0, 1, 34, INK); p.rect(47, 0, 1, 34, INK);
+      paint(c.getContext('2d'), g);
+    });
+    const lines = switches.map((li, i) => { const p = li.querySelector('p'); p.id = 'switch-' + canvases[i].dataset.room; return p; });
+    const says = {
+      read: () => (on.read ? 'You get a list of places worth checking, from the repositories you pick.' : 'p.ause can\u2019t see your code, so nothing happens.'),
+      run: () => (on.run ? 'You get proven leaks, each with a tested fix. The copy has no internet and is thrown away.' : 'Nothing is confirmed, because nobody has tried it.'),
+      ai: () => (on.ai ? 'One company you know by name helps to look. Passwords and keys are removed first.' : 'No outside model sees your code.'),
+      fix: () => (!on.fix ? 'Nothing changes on GitHub. Fixes come as a file.' : on.run ? 'Each fix waits as a draft pull request until your team approves it.' : 'Nothing to propose yet. Fixes are tested in the sealed copy first.')
+    };
+    const buttons = switches.map((li, i) => {
+      const name = canvases[i].dataset.room, h = li.querySelector('h3');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'switch');
+      b.setAttribute('aria-describedby', lines[i].id);
+      const label = document.createElement('span');
+      label.className = 'name';
+      label.append(...h.childNodes);
+      b.append(canvases[i], label);
+      h.replaceWith(b);
+      b.addEventListener('click', () => {
+        on[name] = !on[name];
+        if (name !== 'read' && on[name]) on.read = true; // everything else needs reading
+        if (!on.read) on.run = on.ai = on.fix = false;
+        update();
+      });
+      return b;
+    });
+    const update = () => {
+      switches.forEach((li, i) => { const v = on[canvases[i].dataset.room]; li.classList.toggle('on', v); buttons[i].setAttribute('aria-checked', String(v)); });
+      lines.forEach((p, i) => { p.textContent = says[canvases[i].dataset.room](); });
+      draw(1);
+    };
+    update();
+    let last = -1;
+    loop(document.querySelector('.switches'), (t) => { const f = Math.floor(t / 125); if (f !== last) { last = f; draw(f); } });
+  }
+
+  follow();
+  document.fonts.ready.then(follow);
 
   /* ---------- reveal on scroll ---------- */
   const reveal = new IntersectionObserver((entries) => {
@@ -253,6 +732,6 @@
       links.forEach((a) => a.setAttribute('aria-current', String(a.hash === '#' + e.target.id)));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
+  document.querySelectorAll('main > section[id]').forEach((s) => spy.observe(s));
 
 })();
