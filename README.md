@@ -10,7 +10,7 @@ Landing page for p.ause at https://pauseand.run, served by GitHub Pages from the
 - The last scene (`.ending`): code is written very fast and stops at a leak, the line is corrected, and the cursor grows into a pause sign. The code is already racing when the picture comes into view, so nothing waits; the rest plays once by itself. The lines beside the pointer become a little brighter.
 - `fonts/`: self-hosted Inter and JetBrains Mono (latin subset, SIL Open Font License; licence texts alongside). No third-party requests. See "Fonts" below.
 - `og.png`: link-preview image (1200x630), a still of the daytime street scene.
-- Link previews: the `<head>` of `index.html` names p.ause as title and author, with the day the site first went online (2026-12-11) as publication date. The date is there three times (two `<meta>` tags and the JSON-LD block) because sites read different ones; keep them the same.
+- Link previews: the `<head>` of `index.html` names just p.ause as title (browser tab, search results and shared links) and author, with the day the site first went online (2026-12-11) as publication date. The date is there three times (two `<meta>` tags and the JSON-LD block) because sites read different ones; keep them the same.
 - `404.html`: not-found page. Uses absolute paths because GitHub Pages serves it at any missing URL.
 - `.well-known/security.txt`: where to report a security issue (RFC 9116). Renew `Expires` before 2027-12-17.
 - `CNAME`: custom domain for GitHub Pages.
